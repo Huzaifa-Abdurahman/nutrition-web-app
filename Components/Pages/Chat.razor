@@ -1,0 +1,200 @@
+@page "/chat"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@implements IDisposable
+@inject UserSession UserSession
+@inject UserService UserService
+@inject MessageService MessageService
+
+<PageTitle>Chat</PageTitle>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <span class="badge-soft">CHAT</span>
+        <h2 class="section-heading mt-3">Nutrition and User Chat</h2>
+        <p class="text-muted-custom">
+            Talk with a nutrition expert or a user.
+        </p>
+    </div>
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <div class="alert alert-warning">
+            You need to log in first.
+            <NavLink href="/profile">Go to Profile</NavLink>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="card p-3">
+
+                    <h5 class="section-heading mb-3">@ContactTitle</h5>
+
+                    @if (Contacts.Count == 0)
+                    {
+                        <p class="text-muted-custom mb-0">
+                            No accounts to chat with yet.
+                        </p>
+                    }
+
+                    @foreach (User person in Contacts)
+                    {
+                        <button type="button"
+                                class="chat-contact @(person.Id == SelectedId ? "active" : "")"
+                                @onclick="() => SelectContactAsync(person.Id)">
+                            <strong>@person.FullName</strong>
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-3">
+
+                    @if (SelectedId == 0)
+                    {
+                        <p class="text-muted-custom mb-0">
+                            Pick someone on the left to start chatting.
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="chat-box">
+
+                            @if (Messages.Count == 0)
+                            {
+                                <p class="text-muted-custom">
+                                    No messages yet. Say hello!
+                                </p>
+                            }
+
+                            @foreach (ChatMessage m in Messages)
+                            {
+                                <div class="bubble-row @(IsMine(m) ? "mine" : "theirs")">
+                                    <div class="bubble">
+                                        <small class="bubble-name">@m.SenderName</small>
+                                        <div>@m.MessageText</div>
+                                        <small class="bubble-time">
+                                            @m.SentAt.ToString("dd MMM, HH:mm")
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <form class="d-flex gap-2 mt-3"
+                              @onsubmit="SendMessageAsync"
+                              @onsubmit:preventDefault>
+
+                            <input class="form-control"
+                                   placeholder="Type a message..."
+                                   @bind="NewMessage"
+                                   @bind:event="oninput" />
+
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                Send
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<User> Contacts = new();
+    private List<ChatMessage> Messages = new();
+
+    private int SelectedId = 0;
+    private string NewMessage = "";
+    private string ContactTitle = "";
+
+    private PeriodicTimer? timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!UserSession.IsLoggedIn)
+            return;
+
+        // Nutrition experts talk to users, and users talk to experts
+        bool iAmNutrition = UserSession.CurrentUser!.Role == "Nutrition";
+        string otherRole = iAmNutrition ? "User" : "Nutrition";
+        ContactTitle = iAmNutrition ? "Users" : "Nutrition experts";
+
+        List<User> everyone = await UserService.GetAllAsync();
+        Contacts = everyone.Where(u => u.Role == otherRole).ToList();
+
+        // Check for new messages every 3 seconds
+        timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        _ = RefreshLoopAsync();
+    }
+
+    private async Task RefreshLoopAsync()
+    {
+        while (timer != null && await timer.WaitForNextTickAsync())
+        {
+            if (SelectedId != 0)
+            {
+                await LoadMessagesAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    private async Task SelectContactAsync(int personId)
+    {
+        SelectedId = personId;
+        await LoadMessagesAsync();
+    }
+
+    // True when I wrote this message (it goes on the right side)
+    private bool IsMine(ChatMessage m)
+    {
+        return m.SenderId == UserSession.CurrentUser!.Id;
+    }
+
+    private async Task LoadMessagesAsync()
+    {
+        Messages = await MessageService.GetConversationAsync(
+            UserSession.CurrentUser!.Id,
+            SelectedId
+        );
+    }
+
+    private async Task SendMessageAsync()
+    {
+        string text = NewMessage.Trim();
+
+        if (text == "" || SelectedId == 0)
+            return;
+
+        await MessageService.SendAsync(
+            UserSession.CurrentUser!.Id,
+            SelectedId,
+            text
+        );
+
+        NewMessage = "";
+        await LoadMessagesAsync();
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}

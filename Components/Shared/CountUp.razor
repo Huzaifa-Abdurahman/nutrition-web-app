@@ -1,0 +1,38 @@
+@implements IDisposable
+
+<span>@shownValue</span>
+
+@code {
+
+    // The number to count up to
+    [Parameter]
+    public int Value { get; set; }
+
+    private int shownValue = 0;
+    private bool stopped = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        // Count from 0 up to the value in 30 small steps
+        int steps = 30;
+
+        for (int i = 1; i <= steps; i++)
+        {
+            if (stopped)
+                break;
+
+            shownValue = Value * i / steps;
+            StateHasChanged();
+
+            await Task.Delay(40);
+        }
+    }
+
+    public void Dispose()
+    {
+        stopped = true;
+    }
+}

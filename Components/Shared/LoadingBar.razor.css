@@ -1,0 +1,41 @@
+/* Loading bar: a bar slides from left to right over and over */
+
+.loading-box {
+    width: min(280px, 80%);
+    margin: 2rem auto;
+    text-align: center;
+}
+
+.loading-track {
+    position: relative;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--parrot-soft);
+}
+
+.loading-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--parrot), var(--parrot-dark));
+    animation: loading-slide 1.2s ease-in-out infinite;
+}
+
+.loading-text {
+    margin-top: 0.9rem;
+    color: var(--brown-light);
+}
+
+@keyframes loading-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(250%);
+    }
+}

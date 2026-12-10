@@ -1,0 +1,86 @@
+/* Page styles for the layout. Colours come from css/nutrition-theme.css */
+
+/* Top bar that slides left to right while a page opens */
+.top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    height: 4px;
+    overflow: hidden;
+    background-color: var(--parrot-soft);
+}
+
+.top-progress-bar {
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, var(--parrot), var(--brown));
+    animation: top-slide 0.9s ease-in-out infinite;
+}
+
+@keyframes top-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(250%);
+    }
+}
+
+/* Footer */
+
+.app-footer {
+    margin-top: 4rem;
+    background-color: var(--white);
+    border-top: 1px solid var(--border-soft);
+    color: var(--text-dark);
+}
+
+.footer-logo {
+    height: 110px;
+    width: auto;
+}
+
+.footer-title {
+    font-weight: 800;
+    color: var(--brown);
+    margin-bottom: 0.9rem;
+}
+
+.footer-text {
+    color: var(--brown-light);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.5rem;
+}
+
+.footer-links ::deep a {
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+.footer-links ::deep a:hover {
+    color: var(--brown);
+    text-decoration: underline;
+}
+
+.footer-line {
+    border-color: var(--border-soft);
+    margin: 2rem 0 1rem;
+}
+
+.footer-bottom {
+    color: var(--brown-light);
+    font-size: 0.9rem;
+}

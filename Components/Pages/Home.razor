@@ -1,0 +1,263 @@
+﻿@page "/"
+
+<PageTitle>Nutrition Calculator | Home</PageTitle>
+
+<div class="container-fluid px-0">
+
+    <!-- HERO SECTION -->
+    <section class="row align-items-center g-4 py-5">
+
+        <div class="col-lg-6">
+
+            <span class="badge-soft">
+                YOUR PERSONAL NUTRITION COMPANION
+            </span>
+
+            <h1 class="display-3 fw-bold mt-4"
+                style="color: var(--brown);">
+                <TypeWriter Text="Eat Better." Speed="80" />
+                <br />
+                <TypeWriter Text="Live Healthier." Speed="70" StartDelay="1000" />
+            </h1>
+
+            <p class="fs-5 mt-3 text-muted-custom">
+                Understand your food, track your nutrition,
+                and build healthier eating habits with your
+                personal nutrition calculator.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mt-4">
+
+                <NavLink href="/register"
+                         class="btn btn-outline-primary btn-lg px-4">
+                    Get Started
+                </NavLink>
+
+                <NavLink href="/foods"
+                         class="btn btn-outline-primary btn-lg px-4">
+                    Explore Foods
+                </NavLink>
+
+            </div>
+
+            <div class="row mt-5 g-3">
+
+                <div class="col-4">
+                    <h3 class="fw-bold" style="color: var(--brown);">
+                        <CountUp Value="6" />
+                    </h3>
+                    <small class="text-muted">Nutrients tracked per food</small>
+                </div>
+
+                <div class="col-4">
+                    <h3 class="fw-bold" style="color: var(--brown);">
+                        <CountUp Value="5" />
+                    </h3>
+                    <small class="text-muted">Fitness goals to choose from</small>
+                </div>
+
+                <div class="col-4">
+                    <h3 class="fw-bold" style="color: var(--brown);">
+                        <CountUp Value="5" />
+                    </h3>
+                    <small class="text-muted">Activity levels to match your day</small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card p-3 border-0"
+                 style="background-color: var(--cream);">
+
+                <img src="images/banners/healthy-food.jpg"
+                     alt="Healthy food selection"
+                     class="img-fluid rounded-4"
+                     style="height: 400px; object-fit: cover;" />
+
+                <div class="row g-2 mt-2">
+
+                    <div class="col-6">
+                        <div class="bg-white rounded-3 p-3">
+                            <small class="text-muted">Daily nutrition</small>
+                            <h5 class="fw-bold mb-0"
+                                style="color: var(--brown);">
+                                Stay Balanced
+                            </h5>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="bg-brown rounded-3 p-3">
+                            <small>Healthy lifestyle</small>
+                            <h5 class="fw-bold mb-0">
+                                Eat Mindfully
+                            </h5>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="py-5">
+
+        <div class="text-center mb-5">
+
+            <span class="badge-soft">WHAT WE OFFER</span>
+
+            <h2 class="section-heading mt-3">
+                Everything You Need
+            </h2>
+
+            <p class="text-muted-custom">
+                Simple tools to understand and manage your nutrition.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">🥗</div>
+
+                    <h4 class="section-heading mt-3">
+                        Food Search
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Explore food items and their nutritional
+                        information.
+                    </p>
+
+                    <NavLink href="/foods"
+                             class="btn btn-outline-primary mt-auto">
+                        Explore Foods
+                    </NavLink>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">🧮</div>
+
+                    <h4 class="section-heading mt-3">
+                        Nutrition Calculator
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Calculate calories, protein, carbohydrates
+                        and fats according to food quantity.
+                    </p>
+
+                    <NavLink href="/calculator"
+                             class="btn btn-outline-primary mt-auto">
+                        Calculate Nutrition
+                    </NavLink>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">📔</div>
+
+                    <h4 class="section-heading mt-3">
+                        Daily Food Diary
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Record breakfast, lunch, dinner and snacks.
+                    </p>
+
+                    <NavLink href="/food-diary"
+                             class="btn btn-outline-primary mt-auto">
+                        Open Food Diary
+                    </NavLink>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">📊</div>
+
+                    <h4 class="section-heading mt-3">
+                        Nutrition Dashboard
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Monitor your daily nutritional intake
+                        and personal targets.
+                    </p>
+
+                    <NavLink href="/dashboard"
+                             class="btn btn-outline-primary mt-auto">
+                        View Dashboard
+                    </NavLink>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">🍱</div>
+
+                    <h4 class="section-heading mt-3">
+                        Diet Plans
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Explore meal plans for different fitness goals.
+                    </p>
+
+                    <NavLink href="/diet-plans"
+                             class="btn btn-outline-primary mt-auto">
+                        Explore Plans
+                    </NavLink>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 p-4">
+
+                    <div class="fs-1">✍️</div>
+
+                    <h4 class="section-heading mt-3">
+                        Custom Diet Plans
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        Create your own meal plans using your
+                        preferred food items and quantities.
+                    </p>
+
+                    <NavLink href="/custom-diet-plans"
+                             class="btn btn-outline-primary mt-auto">
+                        Create My Plan
+                    </NavLink>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    
+</div>

@@ -1,0 +1,230 @@
+﻿@page "/register"
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject UserService UserService
+@inject NavigationManager Navigation
+
+<PageTitle>Create Account</PageTitle>
+
+<div class="container py-5">
+
+    <div class="row justify-content-center align-items-center">
+
+        <div class="col-lg-5">
+
+            <div class="card border-0 p-4 p-md-5">
+
+                <div class="text-center mb-4">
+
+                    <span class="badge-soft">JOIN OUR COMMUNITY</span>
+
+                    <h2 class="section-heading mt-3">
+                        Create Your Account
+                    </h2>
+
+                    <p class="text-muted-custom">
+                        Start your journey towards healthier eating.
+                    </p>
+
+                </div>
+
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <div class="alert alert-danger">
+                        @Message
+                    </div>
+                }
+
+                <EditForm Model="Input" OnValidSubmit="RegisterUserAsync">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Full Name
+                        </label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="Input.FullName"
+                                   placeholder="Enter your full name" />
+
+                        <ValidationMessage For="@(() => Input.FullName)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Email Address
+                        </label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="Input.Email"
+                                   placeholder="example@email.com" />
+
+                        <ValidationMessage For="@(() => Input.Email)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            I am a
+                        </label>
+
+                        <InputSelect class="form-select" @bind-Value="Input.Role">
+                            <option value="User">User (track my food and diet)</option>
+                            <option value="Nutrition">Nutrition expert</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Password
+                        </label>
+
+                        <InputText type="password"
+                                   class="form-control"
+                                   @bind-Value="Input.Password"
+                                   placeholder="Create a password" />
+
+                        <ValidationMessage For="@(() => Input.Password)" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Confirm Password
+                        </label>
+
+                        <InputText type="password"
+                                   class="form-control"
+                                   @bind-Value="Input.ConfirmPassword"
+                                   placeholder="Confirm your password" />
+
+                        <ValidationMessage For="@(() => Input.ConfirmPassword)" />
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100 rounded-pill py-2"
+                            disabled="@IsLoading">
+
+                        @if (IsLoading)
+                        {
+                            <span>Creating Account...</span>
+                        }
+                        else
+                        {
+                            <span>Create Account</span>
+                        }
+
+                    </button>
+
+                </EditForm>
+
+                <div class="text-center mt-4">
+
+                    <span class="text-muted">
+                        Already have an account?
+                    </span>
+
+                    <NavLink href="/login"
+                             class="fw-bold ms-1">
+                        Login
+                    </NavLink>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-5 d-none d-lg-block">
+
+            <img src="images/banners/healthy-food.jpg"
+                 class="img-fluid rounded-4 shadow-sm"
+                 style="height:520px;width:100%;object-fit:cover;"
+                 alt="Healthy food" />
+
+            <h3 class="section-heading mt-4">
+                Eat Well, Feel Better.
+            </h3>
+
+            <p class="text-muted-custom">
+                Track your nutrition, discover healthy foods
+                and build a diet plan that matches your goals.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private RegisterInput Input = new();
+
+    private string Message = "";
+
+    private bool IsLoading = false;
+
+    private async Task RegisterUserAsync()
+    {
+        IsLoading = true;
+        Message = "";
+
+        try
+        {
+            User user = new()
+                {
+                    FullName = Input.FullName.Trim(),
+                    Email = Input.Email.Trim(),
+                    Role = Input.Role
+                };
+
+            bool result = await UserService.RegisterAsync(
+                user,
+                Input.Password
+            );
+
+            if (result)
+            {
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                Message = "This email address is already registered.";
+            }
+        }
+        catch (Exception)
+        {
+            Message = "Unable to create account. Please try again.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    public class RegisterInput
+    {
+        [Required(ErrorMessage = "Full name is required.")]
+        [StringLength(100)]
+        public string FullName { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = "";
+
+        // "User" or "Nutrition". Decides which login popup the account works with.
+        public string Role { get; set; } = "User";
+
+        [Required(ErrorMessage = "Password is required.")]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
+        public string Password { get; set; } = "";
+
+        [Required(ErrorMessage = "Please confirm your password.")]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

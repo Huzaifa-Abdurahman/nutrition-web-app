@@ -1,0 +1,23 @@
+## .NET build output
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dbmdl
+*.dbproj.schemaview
+
+## Visual Studio / Rider
+.vs/
+.idea/
+.vscode/
+
+## NuGet
+packages/
+*.nupkg
+
+## Logs and temp
+*.log
+TestResults/
+*.tmp

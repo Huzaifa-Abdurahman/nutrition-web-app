@@ -1,0 +1,305 @@
+﻿@page "/calculator"
+@page "/calculator/{FoodId:int}"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject FoodService FoodService
+@inject NutritionCalculatorService CalculatorService
+
+<PageTitle>Nutrition Calculator</PageTitle>
+
+<div class="container py-4">
+
+    <div class="text-center mb-5">
+
+        <span class="badge-soft">SMART NUTRITION TOOL</span>
+
+        <h1 class="display-5 fw-bold section-heading mt-3">
+            Nutrition Calculator
+        </h1>
+
+        <p class="text-muted-custom fs-5">
+            Calculate the nutritional value of your food according
+            to the quantity you consume.
+        </p>
+
+    </div>
+
+    @if (IsLoading)
+    {
+        <div class="text-center py-5">
+            <LoadingBar Text="Loading food items..." />
+        </div>
+    }
+    else
+    {
+        <div class="row justify-content-center g-4">
+
+            <div class="col-lg-5">
+
+                <div class="card p-4 h-100">
+
+                    <h4 class="section-heading mb-4">
+                        Select Your Food
+                    </h4>
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Food Item
+                        </label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="SelectedFoodId">
+
+                            <option value="0">Choose a food item</option>
+
+                            @foreach (var food in Foods)
+                            {
+                                <option value="@food.Id">
+                                    @food.FoodName
+                                </option>
+                            }
+
+                        </InputSelect>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Quantity (grams)
+                        </label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="Quantity"
+                                     min="1"
+                                     step="1" />
+
+                        <small class="text-muted">
+                            Enter the amount of food you consumed.
+                        </small>
+
+                    </div>
+
+                    <div class="bg-cream rounded-4 p-3 mb-4">
+
+                        <div class="d-flex justify-content-between">
+                            <span>Food Reference</span>
+                            <strong>100 grams</strong>
+                        </div>
+
+                        <hr />
+
+                        @if (SelectedFood != null)
+                        {
+                            <div class="d-flex justify-content-between">
+                                <span>Calories per 100g</span>
+                                <strong>@SelectedFood.Calories kcal</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-2">
+                                <span>Protein per 100g</span>
+                                <strong>@SelectedFood.Protein g</strong>
+                            </div>
+                        }
+
+                    </div>
+
+                    <button class="btn btn-primary rounded-pill py-2"
+                            @onclick="Calculate"
+                            disabled="@(SelectedFood == null || Quantity <= 0)">
+
+                        Calculate Nutrition
+
+                    </button>
+
+                    <button class="btn btn-outline-primary rounded-pill mt-2"
+                            @onclick="Reset">
+
+                        Reset Calculator
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="card p-4 h-100">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-4">
+
+                        <div>
+                            <span class="badge-soft">YOUR RESULTS</span>
+
+                            <h4 class="section-heading mt-2">
+                                Nutrition Breakdown
+                            </h4>
+                        </div>
+
+                        <span class="fs-2">🥗</span>
+
+                    </div>
+
+                    @if (!HasCalculated)
+                    {
+                        <div class="text-center py-5">
+
+                            <div class="display-3">🧮</div>
+
+                            <h5 class="section-heading mt-3">
+                                Your Results Will Appear Here
+                            </h5>
+
+                            <p class="text-muted-custom">
+                                Select a food and enter its quantity
+                                to calculate nutrition.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="bg-brown rounded-4 p-4 mb-4">
+
+                            <small>Estimated Energy</small>
+
+                            <h1 class="display-4 fw-bold mt-2">
+                                @Results["Calories"].ToString("N1")
+                            </h1>
+
+                            <span>kcal</span>
+
+                            <hr />
+
+                            <span>@SelectedFood!.FoodName</span>
+
+                            <span class="float-end">
+                                @Quantity g
+                            </span>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            @foreach (var item in Results.Where(x => x.Key != "Calories"))
+                            {
+                                <div class="col-6">
+
+                                    <div class="bg-cream rounded-4 p-3">
+
+                                        <small class="text-muted">
+                                            @item.Key
+                                        </small>
+
+                                        <h4 class="section-heading mt-2 mb-0">
+                                            @item.Value.ToString("N2") g
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <small class="text-muted">
+                            Values are calculated using the food's
+                            stored nutritional information per 100 grams.
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public int FoodId { get; set; }
+
+    private List<FoodItem> Foods = new();
+
+    private int SelectedFoodId;
+
+    private decimal Quantity = 100;
+
+    private bool IsLoading = true;
+
+    private bool HasCalculated = false;
+
+    private FoodItem? SelectedFood =>
+        Foods.FirstOrDefault(f => f.Id == SelectedFoodId);
+
+    private Dictionary<string, decimal> Results = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsLoading = true;
+
+        try
+        {
+            Foods = await FoodService.GetAllAsync();
+
+            if (FoodId > 0)
+            {
+                SelectedFoodId = FoodId;
+            }
+
+            HasCalculated = false;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void Calculate()
+    {
+        if (SelectedFood == null || Quantity <= 0)
+            return;
+
+        Results = new Dictionary<string, decimal>
+            {
+                ["Calories"] = CalculatorService.CalculateCalories(
+                    SelectedFood, Quantity),
+
+                ["Protein"] = CalculatorService.CalculateProtein(
+                    SelectedFood, Quantity),
+
+                ["Carbohydrates"] = CalculatorService.CalculateCarbs(
+                    SelectedFood, Quantity),
+
+                ["Fats"] = CalculatorService.CalculateFats(
+                    SelectedFood, Quantity),
+
+                ["Fiber"] = CalculatorService.CalculateFiber(
+                    SelectedFood, Quantity),
+
+                ["Sugar"] = CalculatorService.CalculateSugar(
+                    SelectedFood, Quantity)
+            };
+
+        HasCalculated = true;
+    }
+
+    private void Reset()
+    {
+        SelectedFoodId = 0;
+        Quantity = 100;
+        HasCalculated = false;
+        Results.Clear();
+    }
+}

@@ -1,0 +1,305 @@
+﻿@page "/dashboard"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject UserSession UserSession
+@inject FoodDiaryService DiaryService
+@inject UserProfileService ProfileService
+@inject NavigationManager Navigation
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="container-fluid py-4">
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <div class="alert alert-warning">
+            Please <NavLink href="/login">login</NavLink> to view your dashboard.
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+            <div>
+                <span class="badge-soft">YOUR DAILY OVERVIEW</span>
+
+                <h2 class="section-heading mt-3">
+                    Welcome, @UserSession.CurrentUser!.FullName!
+                </h2>
+
+                <p class="text-muted-custom">
+                    Here's your nutrition summary for today.
+                </p>
+            </div>
+
+            <div class="text-muted-custom">
+                <span class="fw-semibold">@DateTime.Today.ToString("dddd, dd MMMM yyyy")</span>
+            </div>
+
+        </div>
+
+        @if (IsLoading)
+        {
+            <div class="text-center py-5">
+                <LoadingBar Text="Loading dashboard..." />
+            </div>
+        }
+        else
+        {
+            @if (Profile == null)
+            {
+                <div class="alert alert-info">
+                    Complete your profile to personalize your nutrition goals.
+                    <NavLink href="/profile" class="alert-link">Complete Profile</NavLink>
+                </div>
+            }
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="card p-4 h-100">
+                        <span class="text-muted-custom">Calories Consumed</span>
+                        <h2 class="section-heading mt-2">
+                            @Totals["Calories"].ToString("N0")
+                        </h2>
+                        <small class="text-muted">kcal today</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="card p-4 h-100">
+                        <span class="text-muted-custom">Protein</span>
+                        <h2 class="section-heading mt-2">
+                            @Totals["Protein"].ToString("N1") g
+                        </h2>
+                        <small class="text-muted">Today's intake</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="card p-4 h-100">
+                        <span class="text-muted-custom">Carbohydrates</span>
+                        <h2 class="section-heading mt-2">
+                            @Totals["Carbs"].ToString("N1") g
+                        </h2>
+                        <small class="text-muted">Today's intake</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="card p-4 h-100">
+                        <span class="text-muted-custom">Fats</span>
+                        <h2 class="section-heading mt-2">
+                            @Totals["Fats"].ToString("N1") g
+                        </h2>
+                        <small class="text-muted">Today's intake</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-lg-7">
+
+                    <div class="card p-4 h-100">
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="section-heading mb-0">
+                                Today's Food Diary
+                            </h4>
+
+                            <NavLink href="/food-diary"
+                                     class="btn btn-outline-primary btn-sm rounded-pill">
+                                View Diary
+                            </NavLink>
+                        </div>
+
+                        @if (Entries.Count == 0)
+                        {
+                            <div class="text-center py-5">
+                                <div class="display-4">🥗</div>
+                                <h5 class="section-heading mt-3">
+                                    No meals recorded yet
+                                </h5>
+                                <p class="text-muted-custom">
+                                    Start tracking your meals today.
+                                </p>
+
+                                <NavLink href="/food-diary"
+                                         class="btn btn-primary rounded-pill px-4">
+                                    Add Food
+                                </NavLink>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var mealGroup in Entries.GroupBy(e => e.MealType))
+                            {
+                                <div class="mb-4">
+
+                                    <h6 class="section-heading">
+                                        @mealGroup.Key
+                                    </h6>
+
+                                    @foreach (var entry in mealGroup)
+                                    {
+                                        <div class="d-flex justify-content-between
+                                                    align-items-center border-bottom py-3">
+
+                                            <div>
+                                                <strong>
+                                                    @(entry.Food?.FoodName ?? "Food")
+                                                </strong>
+
+                                                <div class="small text-muted">
+                                                    @entry.QuantityInGrams g
+                                                </div>
+                                            </div>
+
+                                            <span class="fw-semibold">
+                                                @if (entry.Food != null)
+                                                {
+                                                    @((entry.Food.Calories * entry.QuantityInGrams / 100m).ToString("N0"))
+                                                }
+                                                kcal
+                                            </span>
+
+                                        </div>
+                                    }
+
+                                </div>
+                            }
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="card p-4 mb-4">
+
+                        <h4 class="section-heading mb-4">
+                            Nutrition Summary
+                        </h4>
+
+                        @foreach (var nutrient in new[] {
+                ("Protein", "Protein", "g"),
+                ("Carbohydrates", "Carbs", "g"),
+                ("Fats", "Fats", "g"),
+                ("Fiber", "Fiber", "g")
+                })
+                        {
+                            <div class="mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-semibold">@nutrient.Item1</span>
+                                    <span class="text-muted">
+                                        @Totals[nutrient.Item2].ToString("N1") @nutrient.Item3
+                                    </span>
+                                </div>
+
+                                <div class="progress" style="height:10px;">
+                                    <div class="progress-bar"
+                                         role="progressbar"
+                                         style="width:@GetVisualWidth(Totals[nutrient.Item2])%; background-color:var(--terracotta);">
+                                    </div>
+                                </div>
+
+                            </div>
+                        }
+
+                        <small class="text-muted">
+                            Bars represent a visual scale of current intake,
+                            not a percentage of a personalized target.
+                        </small>
+
+                    </div>
+
+                    <div class="card bg-cream p-4">
+
+                        <h5 class="section-heading">
+                            Quick Actions
+                        </h5>
+
+                        <div class="d-grid gap-2 mt-3">
+
+                            <NavLink href="/calculator"
+                                     class="btn btn-primary rounded-pill">
+                                Calculate Nutrition
+                            </NavLink>
+
+                            <NavLink href="/foods"
+                                     class="btn btn-outline-primary rounded-pill">
+                                Search Foods
+                            </NavLink>
+
+                            <NavLink href="/profile"
+                                     class="btn btn-outline-primary rounded-pill">
+                                Update Profile
+                            </NavLink>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+    }
+
+</div>
+
+@code {
+    private List<FoodDiaryEntry> Entries = new();
+
+    private UserProfile? Profile;
+
+    private bool IsLoading = true;
+
+    private Dictionary<string, decimal> Totals = new()
+        {
+            ["Calories"] = 0,
+            ["Protein"] = 0,
+            ["Carbs"] = 0,
+            ["Fats"] = 0,
+            ["Fiber"] = 0,
+            ["Sugar"] = 0
+        };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!UserSession.IsLoggedIn)
+        {
+            IsLoading = false;
+            return;
+        }
+
+        try
+        {
+            int userId = UserSession.CurrentUser!.Id;
+
+            Profile = await ProfileService.GetByUserIdAsync(userId);
+
+            Entries = await DiaryService.GetDailyEntriesAsync(
+                userId, DateTime.Today);
+
+            Totals = await DiaryService.GetDailyTotalsAsync(
+                userId, DateTime.Today);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private double GetVisualWidth(decimal value)
+    {
+        return (double)Math.Clamp(value, 0m, 100m);
+    }
+}

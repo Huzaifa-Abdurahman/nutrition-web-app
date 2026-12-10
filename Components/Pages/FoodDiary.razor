@@ -1,0 +1,544 @@
+﻿@page "/food-diary"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject FoodDiaryService DiaryService
+@inject FoodService FoodService
+@inject UserSession UserSession
+
+<PageTitle>Food Diary</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-soft">DAILY MEAL TRACKER</span>
+            <h2 class="section-heading mt-3">My Food Diary</h2>
+            <p class="text-muted-custom">
+                Track everything you eat throughout the day.
+            </p>
+        </div>
+
+        <div>
+            <label class="form-label fw-semibold">Select Date</label>
+
+            <InputDate class="form-control"
+                       @bind-Value="SelectedDate"
+                       @bind-Value:after="OnDateChanged" />
+        </div>
+    </div>
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <div class="alert alert-warning">
+            Please <a href="/login">login</a> to manage your food diary.
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
+                @Message
+            </div>
+        }
+
+        <!-- DAILY NUTRITION TOTALS -->
+
+        <div class="row g-3 mb-4">
+
+            @foreach (var item in new[]
+           {
+        ("Calories", "kcal"),
+        ("Protein", "g"),
+        ("Carbs", "g"),
+        ("Fats", "g")
+        })
+            {
+                <div class="col-6 col-lg-3">
+                    <div class="card p-3">
+                        <small class="text-muted">@item.Item1</small>
+
+                        <h3 class="section-heading mt-2">
+                            @Totals.GetValueOrDefault(item.Item1).ToString("N1")
+                            <small class="fs-6">@item.Item2</small>
+                        </h3>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ADD FOOD FORM -->
+
+            <div class="col-lg-7">
+
+                <div class="card p-4">
+
+                    <h4 class="section-heading mb-4">
+                        @(EditingId == 0 ? "Add Food Entry" : "Edit Food Entry")
+                    </h4>
+
+                    <EditForm Model="Input"
+                              OnValidSubmit="SaveEntryAsync">
+
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Select Food
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="Input.FoodId">
+
+                                <option value="0">Choose Food</option>
+
+                                @foreach (var food in Foods)
+                                {
+                                    <option value="@food.Id">
+                                        @food.FoodName
+                                    </option>
+                                }
+
+                            </InputSelect>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Meal Type
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="Input.MealType">
+
+                                <option value="">Select Meal</option>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Dinner">Dinner</option>
+                                <option value="Snacks">Snacks</option>
+
+                            </InputSelect>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-semibold">
+                                Quantity (grams)
+                            </label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.QuantityInGrams" />
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary rounded-pill px-4"
+                                    disabled="@IsSaving">
+
+                                @(IsSaving
+                                    ? "Saving..."
+                                    : EditingId == 0
+                                    ? "Add Entry"
+                                    : "Update Entry")
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary rounded-pill"
+                                    @onclick="ResetForm">
+
+                                Clear
+
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+
+                </div>
+
+            </div>
+
+            <!-- MEAL SUMMARY -->
+
+            <div class="col-lg-5">
+
+                <div class="card p-4 h-100">
+
+                    <h4 class="section-heading mb-4">
+                        Meal Summary
+                    </h4>
+
+                    @foreach (var meal in MealTypes)
+                    {
+                        var count = Entries.Count(e => e.MealType == meal);
+
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+
+                            <div>
+                                <strong>@meal</strong>
+
+                                <div class="small text-muted">
+                                    @count food entries
+                                </div>
+                            </div>
+
+                            <span class="badge-soft">
+                                @GetMealCalories(meal).ToString("N0") kcal
+                            </span>
+
+                        </div>
+                    }
+
+                    <div class="mt-4">
+
+                        <NavLink href="/calculator"
+                                 class="btn btn-outline-primary rounded-pill w-100">
+
+                            Open Nutrition Calculator
+
+                        </NavLink>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FOOD ENTRIES -->
+
+        <div class="card p-4 mt-4">
+
+            <h4 class="section-heading mb-4">
+                Food Entries
+            </h4>
+
+            @if (Entries.Count == 0)
+            {
+                <div class="text-center py-5">
+
+                    <div class="display-3">🍽️</div>
+
+                    <h5 class="section-heading mt-3">
+                        No food entries yet
+                    </h5>
+
+                    <p class="text-muted">
+                        Add your first meal above.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                @foreach (var meal in MealTypes)
+                {
+                    var mealEntries = Entries
+                    .Where(e => e.MealType == meal)
+                    .ToList();
+
+                    @if (mealEntries.Any())
+                    {
+                        <h5 class="section-heading mt-3">
+                            @meal
+                        </h5>
+
+                        @foreach (var entry in mealEntries)
+                        {
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-3 gap-3">
+
+                                <div>
+
+                                    <strong>
+                                        @(entry.Food?.FoodName ?? $"Food #{entry.FoodId}")
+                                    </strong>
+
+                                    <div class="small text-muted">
+                                        @entry.QuantityInGrams g
+                                    </div>
+
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                                    <span class="fw-semibold">
+                                        @GetEntryCalories(entry).ToString("N0") kcal
+                                    </span>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            @onclick="@(() => EditEntry(entry))">
+
+                                        Edit
+
+                                    </button>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            @onclick="@(() => DeleteEntryAsync(entry.Id))">
+
+                                        Delete
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+                }
+            }
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private readonly string[] MealTypes =
+    {
+        "Breakfast",
+        "Lunch",
+        "Dinner",
+        "Snacks"
+    };
+
+    private List<FoodItem> Foods = new();
+
+    private List<FoodDiaryEntry> Entries = new();
+
+    private Dictionary<string, decimal> Totals = new();
+
+    private FoodDiaryEntry Input = new();
+
+    private DateTime SelectedDate = DateTime.Today;
+
+    private int EditingId;
+
+    private bool IsSaving;
+
+    private bool IsSuccess;
+
+    private string Message = "";
+
+    // INITIALIZE PAGE
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserSession.IsLoggedIn)
+        {
+            Foods = await FoodService.GetAllAsync();
+
+            await LoadEntriesAsync();
+        }
+    }
+
+    // LOAD DAILY ENTRIES
+
+    private async Task LoadEntriesAsync()
+    {
+        if (!UserSession.IsLoggedIn ||
+            UserSession.CurrentUser == null)
+        {
+            return;
+        }
+
+        int userId = UserSession.CurrentUser.Id;
+
+        Entries = await DiaryService.GetDailyEntriesAsync(
+            userId,
+            SelectedDate
+        );
+
+        Totals = await DiaryService.GetDailyTotalsAsync(
+            userId,
+            SelectedDate
+        );
+    }
+
+    // DATE CHANGE
+
+    private async Task OnDateChanged()
+    {
+        ResetForm();
+
+        Message = "";
+
+        await LoadEntriesAsync();
+    }
+
+    // ADD OR UPDATE ENTRY
+
+    private async Task SaveEntryAsync()
+    {
+        if (UserSession.CurrentUser == null)
+        {
+            Message = "Please login first.";
+            IsSuccess = false;
+            return;
+        }
+
+        if (Input.FoodId <= 0 ||
+            string.IsNullOrWhiteSpace(Input.MealType) ||
+            Input.QuantityInGrams <= 0)
+        {
+            Message = "Please select food, meal type and a valid quantity.";
+            IsSuccess = false;
+            return;
+        }
+
+        IsSaving = true;
+
+        Message = "";
+
+        try
+        {
+            Input.UserId = UserSession.CurrentUser.Id;
+
+            Input.EntryDate = SelectedDate;
+
+            bool result;
+
+            if (EditingId == 0)
+            {
+                result = await DiaryService.AddAsync(Input);
+            }
+            else
+            {
+                Input.Id = EditingId;
+
+                result = await DiaryService.UpdateAsync(Input);
+            }
+
+            IsSuccess = result;
+
+            Message = result
+                ? "Food diary saved successfully."
+                : "Unable to save food entry.";
+
+            if (result)
+            {
+                ResetForm();
+
+                await LoadEntriesAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            IsSuccess = false;
+
+            Message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    // EDIT ENTRY
+
+    private void EditEntry(FoodDiaryEntry entry)
+    {
+        EditingId = entry.Id;
+
+        Input = new FoodDiaryEntry
+            {
+                Id = entry.Id,
+
+                UserId = entry.UserId,
+
+                FoodId = entry.FoodId,
+
+                MealType = entry.MealType,
+
+                QuantityInGrams = entry.QuantityInGrams,
+
+                EntryDate = entry.EntryDate
+            };
+
+        Message = "";
+    }
+
+    // DELETE ENTRY
+
+    private async Task DeleteEntryAsync(int id)
+    {
+        if (UserSession.CurrentUser == null)
+        {
+            Message = "Please login first.";
+            IsSuccess = false;
+            return;
+        }
+
+        try
+        {
+            int userId = UserSession.CurrentUser.Id;
+
+            bool result = await DiaryService.DeleteAsync(id, userId);
+
+            IsSuccess = result;
+
+            Message = result
+                ? "Food entry deleted successfully."
+                : "Unable to delete food entry.";
+
+            if (result)
+            {
+                ResetForm();
+
+                await LoadEntriesAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            IsSuccess = false;
+
+            Message = "Error: " + ex.Message;
+        }
+    }
+
+    // CALCULATE ENTRY CALORIES
+
+    private decimal GetEntryCalories(FoodDiaryEntry entry)
+    {
+        if (entry.Food == null)
+            return 0;
+
+        return entry.Food.Calories *
+               entry.QuantityInGrams / 100m;
+    }
+
+    // CALCULATE MEAL CALORIES
+
+    private decimal GetMealCalories(string meal)
+    {
+        return Entries
+            .Where(e => e.MealType == meal)
+            .Sum(GetEntryCalories);
+    }
+
+    // RESET FORM
+
+    private void ResetForm()
+    {
+        EditingId = 0;
+
+        Input = new FoodDiaryEntry();
+    }
+
+}

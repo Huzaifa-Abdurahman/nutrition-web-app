@@ -1,0 +1,219 @@
+﻿@page "/diet-plans"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject DietPlanService DietPlanService
+
+<PageTitle>Daily Diet Plans</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="rounded-4 p-4 p-md-5 mb-5"
+         style="background:var(--cream);">
+
+        <span class="badge-soft">PRE-DESIGNED NUTRITION</span>
+
+        <h1 class="display-5 fw-bold mt-3"
+            style="color:var(--brown);">
+            Find Your Perfect Diet Plan
+        </h1>
+
+        <p class="text-muted-custom fs-5">
+            Explore daily meal plans designed around different
+            fitness and lifestyle goals.
+        </p>
+
+        <img src="images/banners/healthy-food.jpg"
+             class="img-fluid rounded-4 mt-3"
+             style="width:100%;height:250px;object-fit:cover;"
+             alt="Healthy diet meals" />
+
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="section-heading">Explore Diet Plans</h3>
+            <p class="text-muted-custom mb-0">
+                Choose a plan according to your goals.
+            </p>
+        </div>
+
+        <select class="form-select" style="max-width:250px;"
+                @bind="SelectedGoal">
+            <option value="All">All Goals</option>
+            <option value="Healthy Living">Healthy Living</option>
+            <option value="Weight Management">Weight Management</option>
+            <option value="Muscle Gain">Muscle Gain</option>
+            <option value="General Fitness">General Fitness</option>
+        </select>
+    </div>
+
+    @if (IsLoading)
+    {
+        <div class="text-center py-5">
+            <LoadingBar Text="Loading diet plans..." />
+        </div>
+    }
+    else if (!FilteredPlans.Any())
+    {
+        <div class="card p-5 text-center">
+            <h4 class="section-heading">No diet plans available</h4>
+            <p class="text-muted">
+                An administrator can add plans through the management page.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var plan in FilteredPlans)
+            {
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="card h-100 overflow-hidden">
+
+                        <img src="@GetPlanImage(plan)"
+                             class="food-image rounded-0"
+                             style="height:210px;"
+                             alt="@plan.PlanName" />
+
+                        <div class="p-4 d-flex flex-column h-100">
+
+                            <span class="badge-soft align-self-start">
+                                @plan.FitnessGoal
+                            </span>
+
+                            <h4 class="section-heading mt-3">
+                                @plan.PlanName
+                            </h4>
+
+                            <p class="text-muted-custom">
+                                @plan.Description
+                            </p>
+
+                            <div class="bg-cream rounded-3 p-3 mb-3">
+                                <small>Estimated Daily Calories</small>
+                                <h4 class="section-heading mb-0 mt-1">
+                                    @plan.EstimatedCalories kcal
+                                </h4>
+                            </div>
+
+                            <button class="btn btn-primary rounded-pill mt-auto"
+                                    @onclick="() => ShowDetails(plan)">
+                                View Plan Details
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+    @if (SelectedPlan != null)
+    {
+        <div class="card p-4 mt-5">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge-soft">PLAN DETAILS</span>
+                    <h3 class="section-heading mt-2">
+                        @SelectedPlan.PlanName
+                    </h3>
+                </div>
+
+                <button class="btn btn-outline-danger"
+                        @onclick="() => SelectedPlan = null">
+                    Close
+                </button>
+            </div>
+
+            <p class="text-muted-custom">
+                @SelectedPlan.Description
+            </p>
+
+            <div class="bg-cream rounded-3 p-3 mb-3">
+                <strong>Goal:</strong> @SelectedPlan.FitnessGoal
+                <br />
+                <strong>Estimated Calories:</strong>
+                @SelectedPlan.EstimatedCalories kcal
+            </div>
+
+            <h5 class="section-heading mt-3">Daily Meals</h5>
+
+            @if (SelectedPlan.Meals == null || !SelectedPlan.Meals.Any())
+            {
+                <p class="text-muted">
+                    No individual meals have been added to this plan yet.
+                </p>
+            }
+            else
+            {
+                @foreach (var meal in SelectedPlan.Meals)
+                {
+                    <div class="border-bottom py-3">
+                        <h6 class="section-heading">
+                            @meal.MealType
+                        </h6>
+
+                        <p class="mb-0">
+                            @(meal.Food?.FoodName ?? "Food item")
+                        </p>
+
+                        <small class="text-muted">
+                            @meal.QuantityInGrams g
+                        </small>
+                    </div>
+                }
+            }
+
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<DietPlan> Plans = new();
+
+    private DietPlan? SelectedPlan;
+
+    private string SelectedGoal = "All";
+
+    private bool IsLoading = true;
+
+    private IEnumerable<DietPlan> FilteredPlans =>
+        Plans.Where(p =>
+            !p.IsCustom &&
+            (SelectedGoal == "All" ||
+             p.FitnessGoal == SelectedGoal));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Plans = await DietPlanService.GetAllAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ShowDetails(DietPlan plan)
+    {
+        SelectedPlan = plan;
+    }
+
+    private string GetPlanImage(DietPlan plan)
+    {
+        return string.IsNullOrWhiteSpace(plan.ImageUrl)
+            ? "images/meals/default.jpg"
+            : plan.ImageUrl;
+    }
+}

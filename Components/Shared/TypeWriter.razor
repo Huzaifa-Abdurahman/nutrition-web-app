@@ -1,0 +1,49 @@
+@implements IDisposable
+
+<span>@shownText</span><span class="type-caret @(isTyping ? "" : "caret-done")">|</span>
+
+@code {
+
+    // The text to type out
+    [Parameter]
+    public string Text { get; set; } = "";
+
+    // How long to wait before typing starts (milliseconds)
+    [Parameter]
+    public int StartDelay { get; set; } = 0;
+
+    // Time between letters (milliseconds)
+    [Parameter]
+    public int Speed { get; set; } = 70;
+
+    private string shownText = "";
+    private bool isTyping = true;
+    private bool stopped = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        await Task.Delay(StartDelay);
+
+        for (int i = 1; i <= Text.Length; i++)
+        {
+            if (stopped)
+                return;
+
+            shownText = Text.Substring(0, i);
+            StateHasChanged();
+
+            await Task.Delay(Speed);
+        }
+
+        isTyping = false;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        stopped = true;
+    }
+}

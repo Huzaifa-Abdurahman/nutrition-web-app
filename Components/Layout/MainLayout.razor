@@ -1,0 +1,142 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<div class="min-vh-100">
+
+    @if (showTopBar)
+    {
+        <div class="top-progress">
+            <div class="top-progress-bar"></div>
+        </div>
+    }
+
+    <NavMenu />
+
+    <main class="page-container">
+        @Body
+    </main>
+
+    <footer class="app-footer">
+
+        <div class="container-fluid px-4 px-lg-5 pt-5 pb-3">
+
+            <div class="row g-4">
+
+                <div class="col-lg-4">
+
+                    <img src="images/logo/logo-cropped.png"
+                         alt="Recipe Parrot logo"
+                         class="footer-logo mb-3" />
+
+                    <p class="footer-text">
+                        Track your food, count your calories and build
+                        diet plans that fit your goals.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <NavLink class="btn btn-primary btn-sm rounded-pill px-3"
+                                 href="/foods">
+                            Explore Foods
+                        </NavLink>
+
+                        <NavLink class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                                 href="/calculator">
+                            Calculator
+                        </NavLink>
+                    </div>
+
+                </div>
+
+                <div class="col-6 col-lg-2">
+
+                    <h6 class="footer-title">Explore</h6>
+
+                    <ul class="footer-links">
+                        <li><NavLink href="/dashboard">Dashboard</NavLink></li>
+                        <li><NavLink href="/food-diary">Food Diary</NavLink></li>
+                        <li><NavLink href="/diet-plans">Diet Plans</NavLink></li>
+                        <li><NavLink href="/custom-diet-plans">My Plans</NavLink></li>
+                    </ul>
+
+                </div>
+
+                <div class="col-6 col-lg-2">
+
+                    <h6 class="footer-title">Account</h6>
+
+                    <ul class="footer-links">
+                        <li><NavLink href="/profile">Profile</NavLink></li>
+                        <li><NavLink href="/login">Login</NavLink></li>
+                        <li><NavLink href="/register">Register</NavLink></li>
+                    </ul>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <h6 class="footer-title">Get started</h6>
+
+                    <p class="footer-text">
+                        Make healthier choices, one meal at a time.
+                    </p>
+
+                    <div class="d-grid d-sm-flex gap-2 mt-3">
+                        <NavLink class="btn btn-primary rounded-pill px-4"
+                                 href="/register">
+                            Create free account
+                        </NavLink>
+
+                        <NavLink class="btn btn-outline-primary rounded-pill px-4"
+                                 href="/foods">
+                            Browse foods
+                        </NavLink>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr class="footer-line" />
+
+            <div class="d-flex flex-column flex-md-row justify-content-between
+                        align-items-center gap-2 footer-bottom">
+
+                <small>&copy; @DateTime.Now.Year Nutrition Calculator. All rights reserved.</small>
+
+                <small>Make healthier choices, one meal at a time.</small>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</div>
+
+@code {
+
+    // Shows a bar that slides across the top while a new page opens
+    private bool showTopBar = false;
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnPageChanged;
+    }
+
+    private async void OnPageChanged(object? sender, LocationChangedEventArgs e)
+    {
+        showTopBar = true;
+        await InvokeAsync(StateHasChanged);
+
+        await Task.Delay(900);
+
+        showTopBar = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnPageChanged;
+    }
+}

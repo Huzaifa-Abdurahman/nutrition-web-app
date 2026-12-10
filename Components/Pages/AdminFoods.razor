@@ -1,0 +1,551 @@
+﻿@page "/adminonly"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject FoodService FoodService
+@inject UserSession UserSession
+
+<PageTitle>Food Management</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <span class="badge-soft">ADMINISTRATION</span>
+            <h2 class="section-heading mt-3">Food Management</h2>
+            <p class="text-muted-custom">
+                Manage food items and their nutritional information.
+            </p>
+        </div>
+
+        @if (UserSession.IsAdmin)
+        {
+            <div class="d-flex gap-2">
+
+                <button class="btn btn-primary rounded-pill px-4"
+                        @onclick="StartNewFood">
+                    + Add New Food
+                </button>
+
+                <button class="btn btn-outline-primary rounded-pill px-4"
+                        @onclick="AdminLogout">
+                    Logout
+                </button>
+
+            </div>
+        }
+
+    </div>
+
+    @if (!UserSession.IsAdmin)
+    {
+        <div class="row justify-content-center">
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <span class="badge-soft">ADMIN ONLY</span>
+                        <h3 class="section-heading mt-3">Admin Login</h3>
+                        <p class="text-muted-custom mb-0">
+                            Type the admin username and password.
+                        </p>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(LoginMessage))
+                    {
+                        <div class="alert alert-danger">@LoginMessage</div>
+                    }
+
+                    <form @onsubmit="DoAdminLoginAsync" @onsubmit:preventDefault>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input class="form-control"
+                                   placeholder="Username"
+                                   @bind="AdminUser"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" class="form-control"
+                                   placeholder="Password"
+                                   @bind="AdminPass"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill w-100 py-2">
+                            Login
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
+                @Message
+            </div>
+        }
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+
+                <div class="card p-4">
+
+                    <h4 class="section-heading mb-4">
+                        @(EditingId == 0 ? "Add Food Item" : "Update Food Item")
+                    </h4>
+
+                    <EditForm Model="Input" OnValidSubmit="SaveFoodAsync">
+
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Food Name</label>
+                            <InputText class="form-control"
+                                       @bind-Value="Input.FoodName"
+                                       placeholder="Enter food name" />
+                            <ValidationMessage For="@(() => Input.FoodName)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Category</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="Input.Category">
+                                <option value="">Select Category</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Meat">Meat</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Grains">Grains</option>
+                                <option value="Seafood">Seafood</option>
+                                <option value="Snacks">Snacks</option>
+                                <option value="Other">Other</option>
+                            </InputSelect>
+                        </div>
+
+                        <hr />
+
+                        <h6 class="section-heading mb-3">
+                            Nutrition Per 100g
+                        </h6>
+
+                        <div class="mb-3">
+                            <label class="form-label">Calories (kcal)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Calories" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Protein (g)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Protein" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Carbohydrates (g)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Carbs" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Fats (g)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Fats" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Fiber (g)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Fiber" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Sugar (g)</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Input.Sugar" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Image Path</label>
+                            <InputText class="form-control"
+                                       @bind-Value="Input.ImageUrl"
+                                       placeholder="images/foods/apple.jpg" />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill w-100"
+                                disabled="@IsSaving">
+                            @(IsSaving ? "Saving..." :
+                                EditingId == 0 ? "Add Food" : "Update Food")
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-primary rounded-pill w-100 mt-2"
+                                @onclick="StartNewFood">
+                            Clear Form
+                        </button>
+
+                    </EditForm>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-8">
+
+                <div class="card p-4">
+
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-center gap-3 mb-4">
+
+                        <h4 class="section-heading mb-0">
+                            Food Database
+                        </h4>
+
+                        <input class="form-control"
+                               style="max-width:260px;"
+                               placeholder="Search food..."
+                               @bind="SearchText"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    @if (IsLoading)
+                    {
+                        <div class="text-center py-5">
+                            <LoadingBar Text="Loading foods..." />
+                        </div>
+                    }
+                    else if (!FilteredFoods.Any())
+                    {
+                        <div class="text-center py-5">
+                            <h5 class="section-heading">No food items found</h5>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+
+                            <table class="table align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>Food</th>
+                                        <th>Category</th>
+                                        <th>Calories</th>
+                                        <th>Protein</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var food in FilteredFoods)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+
+                                                    <img src="@GetImage(food)"
+                                                         alt="@food.FoodName"
+                                                         style="width:48px;height:48px;
+                                                                object-fit:cover;border-radius:10px;"
+                                                         onerror="this.onerror=null;this.src='images/foods/default.jpg';" />
+
+                                                    <strong>@food.FoodName</strong>
+
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="badge-soft">
+                                                    @food.Category
+                                                </span>
+                                            </td>
+
+                                            <td>@food.Calories kcal</td>
+
+                                            <td>@food.Protein g</td>
+
+                                            <td>
+                                                <div class="d-flex gap-2">
+
+                                                    <button class="btn btn-sm btn-outline-primary"
+                                                            @onclick="() => EditFood(food)">
+                                                        Edit
+                                                    </button>
+
+                                                    <button class="btn btn-sm btn-outline-danger"
+                                                            @onclick="() => AskDelete(food.Id)">
+                                                        Delete
+                                                    </button>
+
+                                                </div>
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+@if (ShowDeleteConfirm)
+{
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="section-heading mb-0">Delete this food?</h5>
+                    <button type="button" class="btn-close"
+                            aria-label="Close"
+                            @onclick="CloseDeleteConfirm"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-0">
+                        This food will be removed from the database.
+                        You cannot undo this.
+                    </p>
+                </div>
+
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button"
+                            class="btn btn-outline-primary rounded-pill px-4"
+                            @onclick="CloseDeleteConfirm">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger rounded-pill px-4"
+                            @onclick="ConfirmDeleteAsync">
+                        Yes, delete
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+</div>
+
+@code {
+
+    private List<FoodItem> Foods = new();
+
+    private FoodItem Input = new();
+
+    private string SearchText = "";
+
+    private string Message = "";
+
+    private int EditingId;
+
+    // Hardcoded admin login (only for this project)
+    private const string AdminUserName = "admin";
+    private const string AdminPassword = "1234";
+
+    private string AdminUser = "";
+    private string AdminPass = "";
+    private string LoginMessage = "";
+
+    private bool ShowDeleteConfirm = false;
+    private int PendingDeleteId;
+
+    private bool IsLoading = true;
+    private bool IsSaving;
+    private bool IsSuccess;
+
+    private IEnumerable<FoodItem> FilteredFoods =>
+        Foods.Where(f =>
+            string.IsNullOrWhiteSpace(SearchText) ||
+            f.FoodName.Contains(SearchText,
+                StringComparison.OrdinalIgnoreCase) ||
+            f.Category.Contains(SearchText,
+                StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserSession.IsAdmin)
+        {
+            await LoadFoodsAsync();
+        }
+
+        IsLoading = false;
+    }
+
+    private async Task LoadFoodsAsync()
+    {
+        try
+        {
+            Foods = await FoodService.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            IsSuccess = false;
+            Message = "Could not load foods. Check the database connection.";
+        }
+    }
+
+    private void StartNewFood()
+    {
+        EditingId = 0;
+        Input = new FoodItem();
+        Message = "";
+    }
+
+    private void EditFood(FoodItem food)
+    {
+        EditingId = food.Id;
+
+        Input = new FoodItem
+            {
+                Id = food.Id,
+                FoodName = food.FoodName,
+                Category = food.Category,
+                Calories = food.Calories,
+                Protein = food.Protein,
+                Carbs = food.Carbs,
+                Fats = food.Fats,
+                Fiber = food.Fiber,
+                Sugar = food.Sugar,
+                ImageUrl = food.ImageUrl
+            };
+    }
+
+    private async Task SaveFoodAsync()
+    {
+        IsSaving = true;
+        Message = "";
+
+        try
+        {
+            bool result;
+
+            if (EditingId == 0)
+            {
+                result = await FoodService.AddAsync(Input);
+            }
+            else
+            {
+                Input.Id = EditingId;
+                result = await FoodService.UpdateAsync(Input);
+            }
+
+            IsSuccess = result;
+
+            Message = result
+                ? "Food information saved successfully."
+                : "Unable to save food information.";
+
+            if (result)
+            {
+                StartNewFood();
+                await LoadFoodsAsync();
+            }
+        }
+        catch (Exception)
+        {
+            IsSuccess = false;
+            Message = "An error occurred while saving food.";
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    private async Task DoAdminLoginAsync()
+    {
+        LoginMessage = "";
+
+        if (AdminUser == AdminUserName && AdminPass == AdminPassword)
+        {
+            UserSession.LoginAdmin();
+            AdminUser = "";
+            AdminPass = "";
+            await LoadFoodsAsync();
+        }
+        else
+        {
+            LoginMessage = "Wrong username or password.";
+        }
+    }
+
+    private void AdminLogout()
+    {
+        UserSession.LogoutAdmin();
+        StartNewFood();
+    }
+
+    private void AskDelete(int id)
+    {
+        PendingDeleteId = id;
+        ShowDeleteConfirm = true;
+    }
+
+    private void CloseDeleteConfirm()
+    {
+        ShowDeleteConfirm = false;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        ShowDeleteConfirm = false;
+        await DeleteFoodAsync(PendingDeleteId);
+    }
+
+    private async Task DeleteFoodAsync(int id)
+    {
+        bool result = await FoodService.DeleteAsync(id);
+
+        IsSuccess = result;
+
+        Message = result
+            ? "Food deleted successfully."
+            : "Unable to delete food.";
+
+        if (result)
+        {
+            await LoadFoodsAsync();
+        }
+    }
+
+    private string GetImage(FoodItem food)
+    {
+        return string.IsNullOrWhiteSpace(food.ImageUrl)
+            ? "images/foods/default.jpg"
+            : food.ImageUrl;
+    }
+}

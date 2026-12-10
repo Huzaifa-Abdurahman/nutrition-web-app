@@ -1,0 +1,81 @@
+/* Navbar styles. Colours come from css/nutrition-theme.css */
+
+.app-navbar {
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border-soft);
+    box-shadow: 0 4px 16px rgba(30, 74, 26, 0.06);
+}
+
+.app-navbar > .container-fluid {
+    min-height: 76px;
+}
+
+/* Logo: big enough to read, with space above and below */
+.app-navbar ::deep .navbar-brand {
+    padding: 0;
+    margin-right: 2.5rem;
+}
+
+.brand-logo {
+    display: block;
+    height: 58px;
+    width: auto;
+}
+
+/* Links: pill shapes with a soft hover and active colour */
+.navbar-nav {
+    gap: 0.25rem;
+}
+
+.app-navbar ::deep .nav-link {
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.app-navbar ::deep .nav-link:hover {
+    background-color: var(--parrot-soft);
+}
+
+.app-navbar ::deep .nav-link.active {
+    background-color: var(--parrot-soft);
+    color: var(--brown-dark) !important;
+}
+
+/* Thin line between the menu links and the account buttons */
+.nav-divider {
+    width: 1px;
+    height: 28px;
+    margin: 0 1.25rem;
+    background-color: var(--border-soft);
+}
+
+/* Login, Register and Logout all share one height */
+.app-navbar ::deep .auth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 1.1rem;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    background-color: var(--parrot-soft);
+    color: var(--brown);
+    font-weight: 600;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.navbar-toggler {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+}

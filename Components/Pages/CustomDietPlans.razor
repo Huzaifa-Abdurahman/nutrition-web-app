@@ -1,0 +1,321 @@
+﻿@page "/custom-diet-plans"
+@rendermode InteractiveServer
+
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject DietPlanService DietPlanService
+@inject FoodService FoodService
+@inject UserSession UserSession
+
+<PageTitle>My Custom Diet Plans</PageTitle>
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <span class="badge-soft">PERSONALIZED MEAL PLANNING</span>
+        <h2 class="section-heading mt-3">Create Your Own Diet Plan</h2>
+        <p class="text-muted-custom">
+            Build a meal plan using your preferred foods and quantities.
+        </p>
+    </div>
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <div class="alert alert-warning">
+            Please <a href="/login">login</a> to create your custom plan.
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
+                @Message
+            </div>
+        }
+
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+
+                <div class="card p-4">
+
+                    <h4 class="section-heading mb-4">Plan Information</h4>
+
+                    <EditForm Model="Plan" OnValidSubmit="SavePlanAsync">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Plan Name</label>
+                            <InputText class="form-control"
+                                       @bind-Value="Plan.PlanName"
+                                       placeholder="e.g. My Muscle Gain Plan" />
+                            <ValidationMessage For="@(() => Plan.PlanName)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <InputTextArea class="form-control"
+                                           rows="3"
+                                           @bind-Value="Plan.Description"
+                                           placeholder="Describe your diet plan..." />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Fitness Goal</label>
+                            <InputSelect class="form-select"
+                                         @bind-Value="Plan.FitnessGoal">
+                                <option value="">Select Goal</option>
+                                <option value="Healthy Living">Healthy Living</option>
+                                <option value="Weight Management">Weight Management</option>
+                                <option value="Muscle Gain">Muscle Gain</option>
+                                <option value="General Fitness">General Fitness</option>
+                            </InputSelect>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                Estimated Daily Calories
+                            </label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="Plan.EstimatedCalories" />
+                        </div>
+
+                        <hr />
+
+                        <h5 class="section-heading mb-3">Add Meals</h5>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Food Item</label>
+                                <InputSelect class="form-select"
+                                             @bind-Value="NewFoodId">
+                                    <option value="0">Select Food</option>
+                                    @foreach (var food in Foods)
+                                    {
+                                        <option value="@food.Id">@food.FoodName</option>
+                                    }
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Meal Type</label>
+                                <InputSelect class="form-select"
+                                             @bind-Value="NewMealType">
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snacks">Snacks</option>
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Quantity (grams)</label>
+                                <InputNumber class="form-control"
+                                             @bind-Value="NewQuantity" />
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="button"
+                                        class="btn btn-outline-primary rounded-pill w-100"
+                                        @onclick="AddMeal">
+                                    + Add Meal
+                                </button>
+                            </div>
+
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(MealMessage))
+                        {
+                            <small class="text-danger d-block mt-2">
+                                @MealMessage
+                            </small>
+                        }
+
+                        <div class="mt-4">
+
+                            <h6 class="section-heading">
+                                Added Meals (@Plan.Meals.Count)
+                            </h6>
+
+                            @foreach (var meal in Plan.Meals)
+                            {
+                                <div class="d-flex justify-content-between
+                                            align-items-center border-bottom py-2">
+
+                                    <div>
+                                        <strong>@meal.Food?.FoodName</strong>
+                                        <div class="small text-muted">
+                                            @meal.MealType · @meal.QuantityInGrams g
+                                        </div>
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => RemoveMeal(meal)">
+                                        Remove
+                                    </button>
+
+                                </div>
+                            }
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill px-5 mt-4"
+                                disabled="@IsSaving">
+                            @(IsSaving ? "Saving..." : "Save Custom Plan")
+                        </button>
+
+                    </EditForm>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="card p-4 bg-cream">
+
+                    <h4 class="section-heading">Your Plan Summary</h4>
+
+                    <h5 class="mt-4">@Plan.PlanName</h5>
+
+                    <p class="text-muted-custom">
+                        @Plan.FitnessGoal
+                    </p>
+
+                    <div class="bg-white rounded-3 p-3 mb-3">
+                        <small>Estimated Calories</small>
+                        <h3 class="section-heading">
+                            @Plan.EstimatedCalories kcal
+                        </h3>
+                    </div>
+
+                    <div class="bg-white rounded-3 p-3 mb-3">
+                        <small>Total Meal Items</small>
+                        <h3 class="section-heading">
+                            @Plan.Meals.Count
+                        </h3>
+                    </div>
+
+                    <p class="small text-muted mb-0">
+                        Your custom plan will be saved to your account.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    private DietPlan Plan = new()
+        {
+            Meals = new List<DietPlanMeal>()
+        };
+
+    private List<FoodItem> Foods = new();
+
+    private int NewFoodId;
+
+    private string NewMealType = "Breakfast";
+
+    private decimal NewQuantity = 100;
+
+    private bool IsSaving;
+    private bool IsSuccess;
+
+    private string Message = "";
+    private string MealMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserSession.IsLoggedIn)
+        {
+            Foods = await FoodService.GetAllAsync();
+        }
+    }
+
+    private void AddMeal()
+    {
+        MealMessage = "";
+
+        var food = Foods.FirstOrDefault(f => f.Id == NewFoodId);
+
+        if (food == null || NewQuantity <= 0)
+        {
+            MealMessage = "Select a food and enter a valid quantity.";
+            return;
+        }
+
+        Plan.Meals.Add(new DietPlanMeal
+            {
+                FoodId = food.Id,
+                Food = food,
+                MealType = NewMealType,
+                QuantityInGrams = NewQuantity
+            });
+
+        NewFoodId = 0;
+        NewQuantity = 100;
+    }
+
+    private void RemoveMeal(DietPlanMeal meal)
+    {
+        Plan.Meals.Remove(meal);
+    }
+
+    private async Task SavePlanAsync()
+    {
+        if (UserSession.CurrentUser == null)
+            return;
+
+        if (Plan.Meals.Count == 0)
+        {
+            Message = "Please add at least one meal.";
+            IsSuccess = false;
+            return;
+        }
+
+        IsSaving = true;
+
+        try
+        {
+            Plan.IsCustom = true;
+            Plan.CreatedByUserId = UserSession.CurrentUser.Id;
+
+            
+            int rowsAffected = await DietPlanService.AddAsync(Plan);
+
+            bool result = rowsAffected > 0;
+            IsSuccess = result;
+
+            Message = result
+                ? "Your custom diet plan has been saved!"
+                : "Unable to save your plan.";
+
+            if (result)
+            {
+                Plan = new DietPlan
+                    {
+                        Meals = new List<DietPlanMeal>()
+                    };
+            }
+        }
+        catch (Exception)
+        {
+            IsSuccess = false;
+            Message = "An error occurred while saving your plan.";
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+}

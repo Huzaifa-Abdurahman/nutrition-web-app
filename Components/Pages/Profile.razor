@@ -1,0 +1,464 @@
+﻿@page "/profile"
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using NutritionCalculatorApp.Models
+@using NutritionCalculatorApp.Services
+
+@inject UserProfileService ProfileService
+@inject UserService UserService
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>My Profile</PageTitle>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <span class="badge-soft">PERSONAL INFORMATION</span>
+        <h2 class="section-heading mt-3">My Profile</h2>
+        <p class="text-muted-custom">
+            Manage your personal information and fitness goals.
+        </p>
+    </div>
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <p class="text-muted-custom mb-4">
+            Choose how you want to log in to see your profile.
+        </p>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="card p-4 h-100 text-center">
+
+                    <div style="font-size:2.5rem;">🥗</div>
+
+                    <h4 class="section-heading mt-3">Nutrition</h4>
+
+                    <p class="text-muted-custom">
+                        For nutrition experts who work with plans and food data.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-primary rounded-pill px-4 mt-auto"
+                            @onclick="() => OpenLogin(NutritionRole)">
+                        Login as Nutrition
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card p-4 h-100 text-center">
+
+                    <div style="font-size:2.5rem;">👤</div>
+
+                    <h4 class="section-heading mt-3">User</h4>
+
+                    <p class="text-muted-custom">
+                        Track your meals, calories and diet plans.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-outline-primary rounded-pill px-4 mt-auto"
+                            @onclick="() => OpenLogin(UserRole)">
+                        Login as User
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+
+                <div class="card p-4 text-center">
+
+                    <div class="rounded-circle mx-auto d-flex
+                                align-items-center justify-content-center"
+                         style="width:90px;height:90px;
+                                background:var(--cream);">
+
+                        <span class="fs-1">👤</span>
+
+                    </div>
+
+                    <h4 class="section-heading mt-3">
+                        @UserSession.CurrentUser!.FullName
+                    </h4>
+
+                    <p class="text-muted-custom">
+                        @UserSession.CurrentUser.Email
+                    </p>
+
+                    <span class="badge-soft">
+                        @UserSession.CurrentUser.Role
+                    </span>
+
+                </div>
+
+                <div class="card p-4 mt-3">
+
+                    <h5 class="section-heading">
+                        Your Fitness Journey
+                    </h5>
+
+                    <p class="text-muted-custom mb-0">
+                        Keep your profile updated to help calculate
+                        your nutritional targets.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-8">
+
+                <div class="card p-4">
+
+                    <h4 class="section-heading mb-4">
+                        Personal Details
+                    </h4>
+
+                    @if (!string.IsNullOrEmpty(Message))
+                    {
+                        <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
+                            @Message
+                        </div>
+                    }
+
+                    <EditForm Model="ProfileData"
+                              OnValidSubmit="SaveProfileAsync">
+
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Age
+                                </label>
+
+                                <InputNumber class="form-control"
+                                             @bind-Value="ProfileData.Age" />
+
+                                <ValidationMessage For="@(() => ProfileData.Age)" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Height (cm)
+                                </label>
+
+                                <InputNumber class="form-control"
+                                             @bind-Value="ProfileData.HeightCm" />
+
+                                <ValidationMessage For="@(() => ProfileData.HeightCm)" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Weight (kg)
+                                </label>
+
+                                <InputNumber class="form-control"
+                                             @bind-Value="ProfileData.WeightKg" />
+
+                                <ValidationMessage For="@(() => ProfileData.WeightKg)" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Activity Level
+                                </label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="ProfileData.ActivityLevel">
+
+                                    <option value="">Select Activity Level</option>
+                                    <option value="Sedentary">Sedentary</option>
+                                    <option value="Lightly Active">Lightly Active</option>
+                                    <option value="Moderately Active">Moderately Active</option>
+                                    <option value="Very Active">Very Active</option>
+                                    <option value="Extra Active">Extra Active</option>
+
+                                </InputSelect>
+
+                                <ValidationMessage For="@(() => ProfileData.ActivityLevel)" />
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label fw-semibold">
+                                    Fitness Goal
+                                </label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="ProfileData.FitnessGoal">
+
+                                    <option value="">Select Your Goal</option>
+                                    <option value="Weight Loss">Weight Loss</option>
+                                    <option value="Muscle Gain">Muscle Gain</option>
+                                    <option value="Healthy Living">Healthy Living</option>
+                                    <option value="General Fitness">General Fitness</option>
+                                    <option value="Weight Management">Weight Management</option>
+
+                                </InputSelect>
+
+                                <ValidationMessage For="@(() => ProfileData.FitnessGoal)" />
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary rounded-pill px-4"
+                                    disabled="@IsLoading">
+
+                                @(IsLoading ? "Saving..." : "Save Profile")
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary rounded-pill px-4"
+                                    @onclick="@(() => LoadProfileAsync())">
+
+                                Reset
+
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+@if (ShowLogin)
+{
+    <div class="modal-backdrop fade show"></div>
+
+    <div class="modal fade show d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+
+                <form @onsubmit="DoLoginAsync" @onsubmit:preventDefault>
+
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="section-heading mb-0">Login as @LoginAs</h5>
+                        <button type="button" class="btn-close"
+                                aria-label="Close"
+                                @onclick="CloseLogin"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        @if (!string.IsNullOrEmpty(LoginMessage))
+                        {
+                            <div class="alert alert-danger py-2">@LoginMessage</div>
+                        }
+
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" class="form-control mb-3"
+                               placeholder="Enter your email"
+                               @bind="LoginEmail"
+                               @bind:event="oninput" />
+
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control"
+                               placeholder="Enter your password"
+                               @bind="LoginPassword"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button"
+                                class="btn btn-outline-primary rounded-pill px-4"
+                                @onclick="CloseLogin">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill px-4"
+                                disabled="@IsChecking">
+                            @(IsChecking ? "Checking..." : "Login")
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+}
+
+</div>
+
+@code {
+
+    private UserProfile ProfileData = new();
+
+    private string Message = "";
+
+    private bool IsSuccess = false;
+
+    private bool IsLoading = false;
+
+    // Login popup shown when nobody is logged in
+    private const string NutritionRole = "Nutrition";
+    private const string UserRole = "User";
+
+    private bool ShowLogin = false;
+    private string LoginAs = "";
+    private string LoginEmail = "";
+    private string LoginPassword = "";
+    private string LoginMessage = "";
+    private bool IsChecking = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserSession.IsLoggedIn)
+        {
+            await LoadProfileAsync();
+        }
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        Message = "";
+
+        if (UserSession.CurrentUser == null)
+            return;
+
+        var existingProfile =
+            await ProfileService.GetByUserIdAsync(
+                UserSession.CurrentUser.Id
+            );
+
+        if (existingProfile != null)
+        {
+            ProfileData = existingProfile;
+        }
+        else
+        {
+            ProfileData = new UserProfile
+                {
+                    UserId = UserSession.CurrentUser.Id,
+                    ActivityLevel = "",
+                    FitnessGoal = ""
+                };
+        }
+
+    }
+    private void OpenLogin(string role)
+    {
+        LoginAs = role;
+        LoginEmail = "";
+        LoginPassword = "";
+        LoginMessage = "";
+        ShowLogin = true;
+    }
+
+    private void CloseLogin()
+    {
+        ShowLogin = false;
+    }
+
+    private async Task DoLoginAsync()
+    {
+        LoginMessage = "";
+
+        if (string.IsNullOrWhiteSpace(LoginEmail) ||
+            string.IsNullOrWhiteSpace(LoginPassword))
+        {
+            LoginMessage = "Please type your email and password.";
+            return;
+        }
+
+        IsChecking = true;
+
+        try
+        {
+            var user = await UserService.LoginAsync(
+                LoginEmail.Trim(),
+                LoginPassword
+            );
+
+            if (user == null)
+            {
+                LoginMessage = "Wrong email or password.";
+            }
+            else if (user.Role != LoginAs)
+            {
+                LoginMessage = $"This account is not a {LoginAs} account.";
+            }
+            else
+            {
+                UserSession.SetUser(user);
+                ShowLogin = false;
+                await LoadProfileAsync();
+            }
+        }
+        catch (Exception)
+        {
+            LoginMessage = "Could not check the login. Is the database running?";
+        }
+        finally
+        {
+            IsChecking = false;
+        }
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        if (UserSession.CurrentUser == null)
+            return;
+
+        IsLoading = true;
+        Message = "";
+
+        try
+        {
+            ProfileData.UserId = UserSession.CurrentUser.Id;
+
+            bool result = await ProfileService.SaveAsync(ProfileData);
+
+            IsSuccess = result;
+
+            Message = result
+                ? "Your profile has been saved successfully!"
+                : "Unable to save your profile.";
+        }
+        catch (Exception ex)
+        {
+            IsSuccess = false;
+            Message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}

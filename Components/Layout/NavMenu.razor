@@ -1,0 +1,128 @@
+﻿@implements IDisposable
+@using NutritionCalculatorApp.Services
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<nav class="navbar navbar-expand-lg sticky-top app-navbar">
+    <div class="container-fluid px-4 px-lg-5">
+
+        <NavLink class="navbar-brand" href="/" Match="NavLinkMatch.All">
+            <img src="images/logo/logo-cropped.png"
+                 alt="Recipe Parrot logo"
+                 class="brand-logo" />
+        </NavLink>
+
+        <button class="navbar-toggler" type="button"
+                aria-label="Toggle menu"
+                @onclick="ToggleMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse align-items-lg-center @(MenuOpen ? "show" : "")"
+             @onclick="CloseMenu">
+
+            <ul class="navbar-nav me-auto">
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/dashboard">Dashboard</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/foods">Foods</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/calculator">Calculator</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/food-diary">Food Diary</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/diet-plans">Diet Plans</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/custom-diet-plans">My Plans</NavLink>
+                </li>
+
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/profile">Profile</NavLink>
+                </li>
+
+                @if (UserSession.IsLoggedIn)
+                {
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/chat">Chat</NavLink>
+                    </li>
+                }
+
+            </ul>
+
+            <span class="nav-divider d-none d-lg-block"></span>
+
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 py-3 py-lg-0">
+
+                @if (UserSession.IsLoggedIn)
+                {
+                    <span class="user-chip">
+                        Hi, @UserSession.CurrentUser!.FullName
+                    </span>
+
+                    <button class="btn btn-outline-primary auth-btn rounded-pill"
+                            @onclick="Logout">
+                        Logout
+                    </button>
+                }
+                else
+                {
+                    <NavLink class="btn btn-outline-primary auth-btn rounded-pill"
+                             href="/login">
+                        Login
+                    </NavLink>
+
+                    <NavLink class="btn btn-primary auth-btn rounded-pill"
+                             href="/register">
+                        Register
+                    </NavLink>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+
+@code {
+
+    private bool MenuOpen = false;
+
+    protected override void OnInitialized()
+    {
+        UserSession.OnChange += StateHasChanged;
+    }
+
+    private void ToggleMenu()
+    {
+        MenuOpen = !MenuOpen;
+    }
+
+    private void CloseMenu()
+    {
+        MenuOpen = false;
+    }
+
+    private void Logout()
+    {
+        UserSession.Logout();
+        MenuOpen = false;
+        Navigation.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        UserSession.OnChange -= StateHasChanged;
+    }
+}

@@ -1,0 +1,195 @@
+﻿/* ==========================================
+   PARROT & CREAM - BUTTON THEME
+   Variable names (--brown, --cream, --terracotta...) are kept from the
+   old brown theme so the pages don't need edits. Only the values changed.
+========================================== */
+
+:root {
+    /* Green text and dark accents (headings, links, brand) */
+    --brown: #2E7D32;
+    --brown-dark: #1B5E20;
+    --brown-light: #2F7F2B;
+
+    /* Light parrot green (primary buttons, highlights) */
+    --parrot: #9BDB6B;
+    --parrot-dark: #7CC850;
+    --parrot-soft: #E4F5D2;
+
+    /* Creamy white page, light green panels, green-tinted borders */
+    --cream-light: #FFFCF4;
+    --cream: #EEF8E4;
+    --cream-dark: #DDEFCB;
+    --cream-border: #D5E6C4;
+    --border-soft: #D5E6C4;
+
+    --terracotta: #6FBF45;
+    --white: #FFFFFF;
+    --text-dark: #1F2F1C;
+}
+
+/* Common button */
+.btn {
+    font-weight: 600 !important;
+    transition: all 0.25s ease-in-out !important;
+    border-width: 1.5px !important;
+    text-decoration: none !important;
+}
+
+/* Primary - light parrot with dark text */
+.btn-primary {
+    background: var(--parrot) !important;
+    border-color: var(--parrot) !important;
+    color: var(--brown-dark) !important;
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active {
+        background: var(--parrot-dark) !important;
+        border-color: var(--parrot-dark) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Outline Primary */
+.btn-outline-primary {
+    background: transparent !important;
+    border-color: var(--parrot-dark) !important;
+    color: var(--brown) !important;
+}
+
+    .btn-outline-primary:hover,
+    .btn-outline-primary:focus,
+    .btn-outline-primary:active {
+        background: var(--parrot) !important;
+        border-color: var(--parrot) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Secondary */
+.btn-secondary {
+    background: var(--cream) !important;
+    border-color: var(--cream-border) !important;
+    color: var(--brown) !important;
+}
+
+    .btn-secondary:hover {
+        background: var(--cream-dark) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Outline Secondary */
+.btn-outline-secondary {
+    background: transparent !important;
+    border-color: var(--cream-border) !important;
+    color: var(--brown) !important;
+}
+
+    .btn-outline-secondary:hover {
+        background: var(--cream) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Success - deeper green so it stands apart from primary */
+.btn-success {
+    background: var(--brown) !important;
+    border-color: var(--brown) !important;
+    color: white !important;
+}
+
+/* Danger */
+.btn-danger {
+    background: #D32F2F !important;
+    border-color: #D32F2F !important;
+    color: white !important;
+}
+
+/* Warning - soft yellow */
+.btn-warning {
+    background: #FFF0B3 !important;
+    border-color: #F0D46A !important;
+    color: var(--brown-dark) !important;
+}
+
+/* Info - pale parrot */
+.btn-info {
+    background: var(--parrot-soft) !important;
+    border-color: var(--parrot) !important;
+    color: var(--brown) !important;
+}
+
+/* Light */
+.btn-light {
+    background: var(--cream-light) !important;
+    border-color: var(--cream-border) !important;
+    color: var(--brown) !important;
+}
+
+/* Dark */
+.btn-dark {
+    background: var(--brown-dark) !important;
+    border-color: var(--brown-dark) !important;
+    color: white !important;
+}
+
+/* Link */
+.btn-link {
+    color: var(--brown) !important;
+    text-decoration: none !important;
+}
+
+/* Get Started */
+a.get-started-btn {
+    background: var(--parrot) !important;
+    border: 2px solid var(--parrot) !important;
+    color: var(--brown-dark) !important;
+    border-radius: 6px !important;
+}
+
+    a.get-started-btn:hover,
+    a.get-started-btn:focus {
+        background: var(--parrot-dark) !important;
+        border-color: var(--parrot-dark) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Admin */
+a.admin-btn {
+    background: var(--parrot) !important;
+    border: 2px solid var(--parrot) !important;
+    color: var(--brown-dark) !important;
+}
+
+    a.admin-btn:hover,
+    a.admin-btn:focus {
+        background: var(--parrot-dark) !important;
+        border-color: var(--parrot-dark) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Create Your Account */
+a.cta-button {
+    background: var(--cream-light) !important;
+    border: 1px solid var(--cream-border) !important;
+    color: var(--brown) !important;
+    border-radius: 50px !important;
+}
+
+    a.cta-button:hover,
+    a.cta-button:focus {
+        background: var(--parrot) !important;
+        border-color: var(--parrot) !important;
+        color: var(--brown-dark) !important;
+    }
+
+/* Disabled */
+.btn:disabled,
+.btn.disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+}
+
+/* Focus */
+.btn:focus-visible {
+    outline: 3px solid rgba(124, 200, 80, 0.45) !important;
+    outline-offset: 3px;
+}

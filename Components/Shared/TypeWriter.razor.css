@@ -1,0 +1,17 @@
+/* The blinking line after the text while it is being typed */
+
+.type-caret {
+    margin-left: 2px;
+    font-weight: 300;
+    animation: caret-blink 0.8s step-end infinite;
+}
+
+.caret-done {
+    display: none;
+}
+
+@keyframes caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
