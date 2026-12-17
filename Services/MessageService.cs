@@ -50,16 +50,39 @@ namespace NutritionCalculatorApp.Services
         {
             await CreateTableAsync();
 
+            text = text.Trim();
+
+            if (senderId <= 0 || receiverId <= 0 || senderId == receiverId ||
+                string.IsNullOrWhiteSpace(text) || text.Length > 1000)
+            {
+                return false;
+            }
+
             string query = @"
                 INSERT INTO Messages (SenderId, ReceiverId, MessageText)
-                VALUES (@SenderId, @ReceiverId, @Text)";
+                SELECT @SenderId, @ReceiverId, @Text
+                WHERE EXISTS
+                (
+                    SELECT 1
+                    FROM Users sender
+                    INNER JOIN Users receiver ON receiver.Id = @ReceiverId
+                    WHERE sender.Id = @SenderId
+                      AND
+                      (
+                          (LOWER(LTRIM(RTRIM(sender.Role))) = 'user'
+                           AND LOWER(LTRIM(RTRIM(receiver.Role))) = 'nutrition')
+                          OR
+                          (LOWER(LTRIM(RTRIM(sender.Role))) = 'nutrition'
+                           AND LOWER(LTRIM(RTRIM(receiver.Role))) = 'user')
+                      )
+                )";
 
             await using SqlConnection con = new(_connectionString);
             await using SqlCommand cmd = new(query, con);
 
             cmd.Parameters.AddWithValue("@SenderId", senderId);
             cmd.Parameters.AddWithValue("@ReceiverId", receiverId);
-            cmd.Parameters.AddWithValue("@Text", text);
+            cmd.Parameters.Add("@Text", System.Data.SqlDbType.NVarChar, 1000).Value = text;
 
             await con.OpenAsync();
             return await cmd.ExecuteNonQueryAsync() > 0;

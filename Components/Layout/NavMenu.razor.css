@@ -79,3 +79,32 @@
     border: 1px solid var(--border-soft);
     border-radius: 10px;
 }
+
+/* Labelled menu button: icon plus "Menu" / "Close" text.
+   Text colour is set explicitly so it never inherits white. */
+.menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 44px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border-color: var(--parrot);
+    background-color: var(--parrot-soft);
+    color: var(--brown);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.menu-toggle:hover {
+    background-color: var(--parrot-soft);
+    color: var(--brown-dark);
+}
+
+.menu-toggle:focus {
+    box-shadow: 0 0 0 0.2rem rgba(124, 200, 80, 0.25);
+}
+
+.menu-toggle-label {
+    color: inherit;
+}

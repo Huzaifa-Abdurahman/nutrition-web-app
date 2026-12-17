@@ -1,0 +1,42 @@
+﻿Food photos from Wikimedia Commons (lead images of the matching Wikipedia articles).
+Each photo keeps its own license. The link opens the file page with the full author and license details.
+
+lean-ground-beef-cooked.jpg | Lean ground beef (cooked) | CC BY-SA 3.0 | Author: No machine-readable author provided. Rainer Zenz assumed (based on copyright claims). | https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg
+turkey-breast-cooked.jpg | Turkey breast (cooked) | CC BY 2.0 | Author: Patrick Fitzgerald from Atlanta, GA, USA | https://commons.wikimedia.org/wiki/File:Thanksgiving_Turkey.jpg
+salmon-cooked.jpg | Salmon (cooked) | Public domain | Author: Knepp, Timothy | https://commons.wikimedia.org/wiki/File:Salmo_salar.jpg
+tofu-firm.jpg | Tofu (firm) | CC BY-SA 3.0 | Author: DryPot | https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG
+cottage-cheese-low-fat.jpg | Cottage cheese (low fat) | CC BY-SA 3.0 | Author: FASTILY (TALK) | https://commons.wikimedia.org/wiki/File:Cottagecheese200px.jpg
+whole-milk.jpg | Whole milk | CC BY 2.0 | Author: NIAID | https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg
+white-rice-cooked.jpg | White rice (cooked) | CC BY 3.0 | Author: China News Service | https://commons.wikimedia.org/wiki/File:20201102.Hengnan.Hybrid_rice_Sanyou-1.6.jpg
+brown-rice-cooked.jpg | Brown rice (cooked) | CC BY-SA 2.0 de | Author:  | https://commons.wikimedia.org/wiki/File:Reis_-_Sorte_C_voll.jpg
+oats-dry.jpg | Oats (dry) | CC BY-SA 4.0 | Author: Christian Fischer | https://commons.wikimedia.org/wiki/File:AvenaSativa3.jpg
+whole-wheat-bread.jpg | Whole wheat bread | CC BY-SA 3.0 | Author: 3268zauber | https://commons.wikimedia.org/wiki/File:Korb_mit_Br%C3%B6tchen.JPG
+pasta-cooked.jpg | Pasta (cooked) | CC BY-SA 4.0 | Author: David Adam Kess | https://commons.wikimedia.org/wiki/File:(Pasta)_by_David_Adam_Kess_(pic.2).jpg
+quinoa-cooked.jpg | Quinoa (cooked) | CC BY-SA 3.0 | Author: User:MarkusHagenlocher | https://commons.wikimedia.org/wiki/File:Reismelde.jpg
+baked-potato.jpg | Baked potato | Public domain | Author: Scott Bauer, USDA ARS | https://commons.wikimedia.org/wiki/File:Patates.jpg
+sweet-potato-baked.jpg | Sweet potato (baked) | CC BY-SA 3.0 | Author: Llez | https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_006.JPG
+spinach-raw.jpg | Spinach (raw) | CC BY-SA 3.0 | Author: Rasbak | https://commons.wikimedia.org/wiki/File:Spinacia_oleracea_Spinazie_bloeiend.jpg
+carrots-raw.jpg | Carrots (raw) | Public domain | Author: Evan-Amos | https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg
+tomato-raw.jpg | Tomato (raw) | CC BY-SA 3.0 | Author: Softeis | https://commons.wikimedia.org/wiki/File:Tomato_je.jpg
+cucumber-raw.jpg | Cucumber (raw) | Public domain | Author: Stephen Ausmus, USDA ARS | https://commons.wikimedia.org/wiki/File:ARS_cucumber.jpg
+banana.jpg | Banana | CC BY-SA 3.0 | Author: TimothyPilgrim | https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg
+orange.jpg | Orange | CC BY-SA 4.0 | Author: Ivar Leidus | https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg
+strawberries.jpg | Strawberries | CC BY-SA 4.0 | Author: Ivar Leidus | https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg
+blueberries.jpg | Blueberries | Public domain | Author: The original Uploader was Oven Fresh at English Wikipedia | https://commons.wikimedia.org/wiki/File:Blueberries.jpg
+avocado.jpg | Avocado | CC BY-SA 3.0 | Author: B.navez | https://commons.wikimedia.org/wiki/File:Persea_americana_fruit_2.JPG
+peanut-butter.jpg | Peanut butter | CC BY-SA 4.0 | Author: Famartin | https://commons.wikimedia.org/wiki/File:2020-03-24_20_57_22_An_open_jar_of_Skippy_Creamy_Peanut_Butter_in_the_Dulles_section_of_Sterling%2C_Loudoun_County%2C_Virginia.jpg
+almonds.jpg | Almonds | CC BY-SA 4.0 | Author: Ivar Leidus | https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell%2C_shell_cracked_open%2C_shelled%2C_blanched.jpg
+walnuts.jpg | Walnuts | CC BY-SA 4.0 | Author: Ivar Leidus | https://commons.wikimedia.org/wiki/File:Walnuts_-_whole_and_open_with_halved_kernel.jpg
+honey.jpg | Honey | Public domain | Author: Scott Bauer, USDA ARS | https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg
+egg-whole-raw.jpg | Egg (whole, raw) | CC BY | Author: Steve A Johnson | Title: raw egg in metal bowl | https://www.flickr.com/photos/14529257@N03/5070215378
+cheddar-cheese.jpg | Cheddar cheese | CC BY-SA | Author: Tetra Pak | Title: Tetra PakÂ® food production - Cheddar cheese with figs | https://www.flickr.com/photos/45782447@N02/6266572782
+lentils-cooked.jpg | Lentils (cooked) | CC BY-SA | Author: theresac | Title: Cooked lentil mush | https://www.flickr.com/photos/44927322@N00/5605874635
+chickpeas-cooked.jpg | Chickpeas (cooked) | CC BY | Author: GetSelfSufficient | Title: Slow cooking chickpeas | https://www.flickr.com/photos/59269793@N08/5472935701
+broccoli-cooked.jpg | Broccoli (cooked) | CC BY-SA | Author: sk8geek | Title: Broccoli | https://www.flickr.com/photos/26170836@N05/5478500913
+grapes.jpg | Grapes | CC BY | Author: tribp | Title: Grapes | https://www.flickr.com/photos/82088316@N05/8012055848
+butter.jpg | Butter | CC BY | Author: grongar | Title: Butter | https://www.flickr.com/photos/70757891@N00/4280002347
+olive-oil.jpg | Olive oil | CC BY | Author: JohnSeb | Title: Olive oil bottles | https://www.flickr.com/photos/69875617@N00/7083621931
+black-beans-cooked.jpg | Black beans (cooked) | CC BY-SA | Author: aless02 | Title: Sweet potato and black bean chili | https://www.flickr.com/photos/31382974@N08/3382421759
+greek-yogurt-plain.jpg | Greek yogurt (plain) | CC BY | Author: goblinbox_(queen_of_ad_hoc_bento) | Title: Bento #228: Fuul, yogurt, and salad | https://www.flickr.com/photos/25977089@N00/5414396736
+apple.jpg | Apple | CC0 | Author: Picdrome Public Domain Pictures | Title: Green and red apples reflection on glass | https://www.flickr.com/photos/65798313@N06/6404975957
+tuna-canned-in-water.jpg | Tuna (canned in water) | CC BY | Author: borkur.net | Title: Canned tuna and Icelandic cod | https://www.flickr.com/photos/61732101@N00/560557921

@@ -187,6 +187,56 @@ namespace NutritionCalculatorApp.Services
                 });
             }
 
+            // Load the meals of each plan so the page can show them
+            foreach (DietPlan item in plans)
+            {
+                DietPlan? full = await GetByIdAsync(item.Id);
+
+                if (full != null)
+                {
+                    item.Meals = full.Meals;
+                }
+            }
+
+            return plans;
+        }
+
+        // Custom plans that one user created (with their meals)
+        public async Task<List<DietPlan>> GetByUserAsync(int userId)
+        {
+            await CreateTableAsync();
+
+            List<int> planIds = new();
+
+            string query = @"
+                SELECT Id FROM DietPlans
+                WHERE IsCustom = 1 AND CreatedByUserId = @UserId
+                ORDER BY Id DESC";
+
+            await using SqlConnection con = new(_connectionString);
+            await using SqlCommand cmd = new(query, con);
+            cmd.Parameters.AddWithValue("@UserId", userId);
+
+            await con.OpenAsync();
+            await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                planIds.Add(Convert.ToInt32(reader["Id"]));
+            }
+
+            List<DietPlan> plans = new();
+
+            foreach (int planId in planIds)
+            {
+                DietPlan? plan = await GetByIdAsync(planId);
+
+                if (plan != null)
+                {
+                    plans.Add(plan);
+                }
+            }
+
             return plans;
         }
 
@@ -229,10 +279,15 @@ namespace NutritionCalculatorApp.Services
             if (plan == null)
                 return null;
 
+            // Join FoodItems so each meal has the food name and calories
             string mealsQuery = @"
-                SELECT * FROM DietPlanMeals
-                WHERE DietPlanId = @DietPlanId
-                ORDER BY Id";
+                SELECT m.Id, m.DietPlanId, m.FoodId, m.MealType, m.QuantityInGrams,
+                       f.FoodName, f.Category, f.Calories, f.Protein,
+                       f.Carbs, f.Fats, f.Fiber, f.Sugar
+                FROM DietPlanMeals m
+                INNER JOIN FoodItems f ON f.Id = m.FoodId
+                WHERE m.DietPlanId = @DietPlanId
+                ORDER BY m.Id";
 
             await using SqlCommand mealsCmd = new(mealsQuery, con);
             mealsCmd.Parameters.AddWithValue("@DietPlanId", id);
@@ -241,14 +296,27 @@ namespace NutritionCalculatorApp.Services
 
             while (await mealsReader.ReadAsync())
             {
+                FoodItem food = new()
+                {
+                    Id = Convert.ToInt32(mealsReader["FoodId"]),
+                    FoodName = mealsReader["FoodName"].ToString()!,
+                    Category = mealsReader["Category"].ToString()!,
+                    Calories = Convert.ToDecimal(mealsReader["Calories"]),
+                    Protein = Convert.ToDecimal(mealsReader["Protein"]),
+                    Carbs = Convert.ToDecimal(mealsReader["Carbs"]),
+                    Fats = Convert.ToDecimal(mealsReader["Fats"]),
+                    Fiber = Convert.ToDecimal(mealsReader["Fiber"]),
+                    Sugar = Convert.ToDecimal(mealsReader["Sugar"])
+                };
+
                 plan.Meals.Add(new DietPlanMeal
                 {
                     Id = Convert.ToInt32(mealsReader["Id"]),
                     DietPlanId = Convert.ToInt32(mealsReader["DietPlanId"]),
-                    FoodId = Convert.ToInt32(mealsReader["FoodId"]),
+                    FoodId = food.Id,
                     MealType = mealsReader["MealType"].ToString()!,
                     QuantityInGrams = Convert.ToDecimal(mealsReader["QuantityInGrams"]),
-                    CreatedAt = Convert.ToDateTime(mealsReader["CreatedAt"])
+                    Food = food
                 });
             }
 

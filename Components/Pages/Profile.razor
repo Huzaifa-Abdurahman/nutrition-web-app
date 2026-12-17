@@ -6,6 +6,7 @@
 @using NutritionCalculatorApp.Services
 
 @inject UserProfileService ProfileService
+@inject CalorieCalculatorService CalorieCalculator
 @inject UserService UserService
 @inject UserSession UserSession
 @inject NavigationManager Navigation
@@ -140,6 +141,20 @@
                         <ValidationSummary />
 
                         <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Gender
+                                </label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="ProfileData.Gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </InputSelect>
+
+                            </div>
 
                             <div class="col-md-6">
 
@@ -447,9 +462,18 @@
 
             IsSuccess = result;
 
-            Message = result
-                ? "Your profile has been saved successfully!"
-                : "Unable to save your profile.";
+            if (result)
+            {
+                // Work out the daily calorie goal from the numbers just saved
+                decimal goal = CalorieCalculator.CalculateGoalCalories(ProfileData);
+
+                Message = "Your profile has been saved. Your daily calorie goal is "
+                    + goal.ToString("N0") + " kcal.";
+            }
+            else
+            {
+                Message = "Unable to save your profile.";
+            }
         }
         catch (Exception ex)
         {

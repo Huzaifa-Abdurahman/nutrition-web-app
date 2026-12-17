@@ -19,6 +19,14 @@ namespace NutritionCalculatorApp.Services
         public async Task CreateTableAsync()
         {
             string query = @"
+                SET ANSI_NULLS ON;
+                SET QUOTED_IDENTIFIER ON;
+                SET ANSI_PADDING ON;
+                SET ANSI_WARNINGS ON;
+                SET CONCAT_NULL_YIELDS_NULL ON;
+                SET ARITHABORT ON;
+                SET NUMERIC_ROUNDABORT OFF;
+
                 IF OBJECT_ID('Users', 'U') IS NULL
                 BEGIN
                     CREATE TABLE Users
@@ -30,12 +38,132 @@ namespace NutritionCalculatorApp.Services
                         Role NVARCHAR(30) NOT NULL DEFAULT 'User',
                         CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
                     );
-                END";
+                END;
+
+                IF COL_LENGTH('Users', 'AuthProvider') IS NULL
+                    ALTER TABLE Users ADD AuthProvider NVARCHAR(30) NULL;
+
+                IF COL_LENGTH('Users', 'ExternalProviderId') IS NULL
+                    ALTER TABLE Users ADD ExternalProviderId NVARCHAR(200) NULL;
+
+                IF NOT EXISTS
+                (
+                    SELECT 1 FROM sys.indexes
+                    WHERE name = 'UX_Users_ExternalLogin'
+                      AND object_id = OBJECT_ID('Users')
+                )
+                BEGIN
+                    EXEC('
+                        CREATE UNIQUE INDEX UX_Users_ExternalLogin
+                        ON Users (AuthProvider, ExternalProviderId)
+                        WHERE AuthProvider IS NOT NULL
+                          AND ExternalProviderId IS NOT NULL
+                    ');
+                END;";
 
             await using SqlConnection con = new(_connectionString);
             await using SqlCommand cmd = new(query, con);
             await con.OpenAsync();
             await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task<User> FindOrCreateGoogleUserAsync(
+            string googleId,
+            string email,
+            string fullName,
+            string requestedRole)
+        {
+            await CreateTableAsync();
+
+            googleId = googleId.Trim();
+            email = email.Trim();
+            fullName = fullName.Trim();
+            requestedRole = string.Equals(
+                requestedRole?.Trim(),
+                "Nutrition",
+                StringComparison.OrdinalIgnoreCase)
+                    ? "Nutrition"
+                    : "User";
+
+            if (googleId.Length == 0 || email.Length == 0)
+                throw new InvalidOperationException("Google did not provide a valid account identifier.");
+
+            if (fullName.Length == 0)
+                fullName = email.Split('@')[0];
+
+            await using SqlConnection con = new(_connectionString);
+            await con.OpenAsync();
+
+            string findQuery = @"
+                SELECT TOP 1 * FROM Users
+                WHERE (AuthProvider = 'Google' AND ExternalProviderId = @GoogleId)
+                   OR LOWER(Email) = LOWER(@Email)
+                ORDER BY CASE
+                    WHEN AuthProvider = 'Google' AND ExternalProviderId = @GoogleId
+                    THEN 0 ELSE 1 END";
+
+            await using (SqlCommand findCmd = new(findQuery, con))
+            {
+                findCmd.Parameters.AddWithValue("@GoogleId", googleId);
+                findCmd.Parameters.AddWithValue("@Email", email);
+
+                await using SqlDataReader reader = await findCmd.ExecuteReaderAsync();
+
+                if (await reader.ReadAsync())
+                {
+                    User existing = ReadUser(reader);
+                    await reader.CloseAsync();
+
+                    string linkQuery = @"
+                        UPDATE Users
+                        SET AuthProvider = 'Google',
+                            ExternalProviderId = @GoogleId
+                        WHERE Id = @Id";
+
+                    await using SqlCommand linkCmd = new(linkQuery, con);
+                    linkCmd.Parameters.AddWithValue("@GoogleId", googleId);
+                    linkCmd.Parameters.AddWithValue("@Id", existing.Id);
+                    await linkCmd.ExecuteNonQueryAsync();
+
+                    return existing;
+                }
+            }
+
+            User user = new()
+            {
+                FullName = fullName,
+                Email = email,
+                Role = requestedRole
+            };
+
+            // Google-only accounts receive an unknown random password hash so
+            // they cannot be accessed through the password login form.
+            user.PasswordHash = _passwordHasher.HashPassword(
+                user,
+                Guid.NewGuid().ToString("N"));
+
+            string insertQuery = @"
+                INSERT INTO Users
+                    (FullName, Email, PasswordHash, Role,
+                     AuthProvider, ExternalProviderId)
+                OUTPUT INSERTED.Id, INSERTED.CreatedAt
+                VALUES
+                    (@FullName, @Email, @PasswordHash, @Role,
+                     'Google', @GoogleId)";
+
+            await using SqlCommand insertCmd = new(insertQuery, con);
+            insertCmd.Parameters.AddWithValue("@FullName", user.FullName);
+            insertCmd.Parameters.AddWithValue("@Email", user.Email);
+            insertCmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            insertCmd.Parameters.AddWithValue("@Role", user.Role);
+            insertCmd.Parameters.AddWithValue("@GoogleId", googleId);
+
+            await using SqlDataReader inserted = await insertCmd.ExecuteReaderAsync();
+            await inserted.ReadAsync();
+            user.Id = Convert.ToInt32(inserted["Id"]);
+            user.CreatedAt = Convert.ToDateTime(inserted["CreatedAt"]);
+
+            return user;
         }
 
         public async Task<bool> RegisterAsync(User user, string password)
@@ -85,15 +213,7 @@ namespace NutritionCalculatorApp.Services
             if (!await reader.ReadAsync())
                 return null;
 
-            User user = new()
-            {
-                Id = Convert.ToInt32(reader["Id"]),
-                FullName = reader["FullName"].ToString()!,
-                Email = reader["Email"].ToString()!,
-                PasswordHash = reader["PasswordHash"].ToString()!,
-                Role = reader["Role"].ToString()!,
-                CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
-            };
+            User user = ReadUser(reader);
 
             var result = _passwordHasher.VerifyHashedPassword(
                 user, user.PasswordHash, password);
@@ -118,15 +238,7 @@ namespace NutritionCalculatorApp.Services
 
             while (await reader.ReadAsync())
             {
-                users.Add(new User
-                {
-                    Id = Convert.ToInt32(reader["Id"]),
-                    FullName = reader["FullName"].ToString()!,
-                    Email = reader["Email"].ToString()!,
-                    PasswordHash = reader["PasswordHash"].ToString()!,
-                    Role = reader["Role"].ToString()!,
-                    CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
-                });
+                users.Add(ReadUser(reader));
             }
 
             return users;
@@ -149,15 +261,7 @@ namespace NutritionCalculatorApp.Services
             if (!await reader.ReadAsync())
                 return null;
 
-            return new User
-            {
-                Id = Convert.ToInt32(reader["Id"]),
-                FullName = reader["FullName"].ToString()!,
-                Email = reader["Email"].ToString()!,
-                PasswordHash = reader["PasswordHash"].ToString()!,
-                Role = reader["Role"].ToString()!,
-                CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
-            };
+            return ReadUser(reader);
         }
 
         public async Task<bool> DeleteAsync(int id)
@@ -195,6 +299,19 @@ namespace NutritionCalculatorApp.Services
 
             await con.OpenAsync();
             return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        private static User ReadUser(SqlDataReader reader)
+        {
+            return new User
+            {
+                Id = Convert.ToInt32(reader["Id"]),
+                FullName = reader["FullName"].ToString()!,
+                Email = reader["Email"].ToString()!,
+                PasswordHash = reader["PasswordHash"].ToString()!,
+                Role = reader["Role"].ToString()!,
+                CreatedAt = Convert.ToDateTime(reader["CreatedAt"])
+            };
         }
 
     }

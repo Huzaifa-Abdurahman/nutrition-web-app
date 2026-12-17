@@ -10,6 +10,8 @@ namespace NutritionCalculatorApp.Services
         public decimal Protein { get; set; }
         public decimal Carbs { get; set; }
         public decimal Fat { get; set; }
+        public decimal Fiber { get; set; }
+        public decimal Sugar { get; set; }
     }
 
     // Searches the USDA FoodData Central database
@@ -54,7 +56,9 @@ namespace NutritionCalculatorApp.Services
                     Calories = FindValue(raw, "208", "1008"),
                     Protein = FindValue(raw, "203", "1003"),
                     Carbs = FindValue(raw, "205", "1005"),
-                    Fat = FindValue(raw, "204", "1004")
+                    Fat = FindValue(raw, "204", "1004"),
+                    Fiber = FindValue(raw, "291", "1079"),
+                    Sugar = FindValue(raw, "269", "1063", "2000")
                 });
             }
 

@@ -121,6 +121,18 @@
 
                 </EditForm>
 
+                <div class="auth-divider"><span>or</span></div>
+
+                <a class="btn google-auth-btn w-100 rounded-pill py-2"
+                   href="@GoogleRegisterUrl">
+                    <span class="google-mark" aria-hidden="true">G</span>
+                    Continue with Google
+                </a>
+
+                <p class="small text-muted text-center mt-2 mb-0">
+                    Google registration uses the account type selected above.
+                </p>
+
                 <div class="text-center mt-4">
 
                     <span class="text-muted">
@@ -167,6 +179,9 @@
     private string Message = "";
 
     private bool IsLoading = false;
+
+    private string GoogleRegisterUrl =>
+        $"/auth/google?returnUrl=/dashboard&role={Uri.EscapeDataString(Input.Role)}";
 
     private async Task RegisterUserAsync()
     {

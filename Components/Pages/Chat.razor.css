@@ -11,6 +11,8 @@
     background-color: var(--white);
     color: var(--text-dark);
     text-align: left;
+    cursor: pointer;
+    gap: 0.75rem;
 }
 
 .chat-contact:hover {
@@ -22,9 +24,36 @@
     border-color: var(--parrot-dark);
 }
 
+.contact-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 2.4rem;
+    border-radius: 50%;
+    background-color: var(--parrot-soft);
+    color: var(--brown-dark);
+    font-weight: 800;
+}
+
+.chat-contact.active .contact-avatar {
+    background-color: var(--parrot);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
 .chat-box {
     height: 380px;
     overflow-y: auto;
+    margin-top: 0.75rem;
     padding: 0.75rem;
     border-radius: 14px;
     background-color: var(--cream-light);

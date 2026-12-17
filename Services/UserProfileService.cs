@@ -36,6 +36,7 @@ namespace NutritionCalculatorApp.Services
                     (
                         Id INT IDENTITY(1,1) PRIMARY KEY,
                         UserId INT NOT NULL UNIQUE,
+                        Gender NVARCHAR(10) NOT NULL DEFAULT 'Male',
                         Age INT NOT NULL,
                         HeightCm DECIMAL(6,2) NOT NULL,
                         WeightKg DECIMAL(6,2) NOT NULL,
@@ -45,6 +46,13 @@ namespace NutritionCalculatorApp.Services
                         CONSTRAINT FK_UserProfiles_Users
                         FOREIGN KEY (UserId) REFERENCES Users(Id)
                     );
+                END;
+
+                -- Older databases were created before the Gender column existed
+                IF COL_LENGTH('UserProfiles', 'Gender') IS NULL
+                BEGIN
+                    ALTER TABLE UserProfiles
+                    ADD Gender NVARCHAR(10) NOT NULL DEFAULT 'Male';
                 END;";
 
             await using SqlConnection con = new(_connectionString);
@@ -61,7 +69,8 @@ namespace NutritionCalculatorApp.Services
                 IF EXISTS (SELECT 1 FROM UserProfiles WHERE UserId = @UserId)
                 BEGIN
                     UPDATE UserProfiles
-                    SET Age = @Age,
+                    SET Gender = @Gender,
+                        Age = @Age,
                         HeightCm = @HeightCm,
                         WeightKg = @WeightKg,
                         ActivityLevel = @ActivityLevel,
@@ -71,15 +80,16 @@ namespace NutritionCalculatorApp.Services
                 ELSE
                 BEGIN
                     INSERT INTO UserProfiles
-                    (UserId, Age, HeightCm, WeightKg, ActivityLevel, FitnessGoal)
+                    (UserId, Gender, Age, HeightCm, WeightKg, ActivityLevel, FitnessGoal)
                     VALUES
-                    (@UserId, @Age, @HeightCm, @WeightKg, @ActivityLevel, @FitnessGoal);
+                    (@UserId, @Gender, @Age, @HeightCm, @WeightKg, @ActivityLevel, @FitnessGoal);
                 END";
 
             await using SqlConnection con = new(_connectionString);
             await using SqlCommand cmd = new(query, con);
 
             cmd.Parameters.AddWithValue("@UserId", profile.UserId);
+            cmd.Parameters.AddWithValue("@Gender", profile.Gender);
             cmd.Parameters.AddWithValue("@Age", profile.Age);
             cmd.Parameters.AddWithValue("@HeightCm", profile.HeightCm);
             cmd.Parameters.AddWithValue("@WeightKg", profile.WeightKg);
@@ -110,6 +120,7 @@ namespace NutritionCalculatorApp.Services
             {
                 Id = Convert.ToInt32(reader["Id"]),
                 UserId = Convert.ToInt32(reader["UserId"]),
+                Gender = reader["Gender"].ToString()!,
                 Age = Convert.ToInt32(reader["Age"]),
                 HeightCm = Convert.ToDecimal(reader["HeightCm"]),
                 WeightKg = Convert.ToDecimal(reader["WeightKg"]),

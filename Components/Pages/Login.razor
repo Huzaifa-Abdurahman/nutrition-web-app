@@ -82,6 +82,14 @@
 
                 </EditForm>
 
+                <div class="auth-divider"><span>or</span></div>
+
+                <a class="btn google-auth-btn w-100 rounded-pill py-2"
+                   href="/auth/google?returnUrl=/dashboard">
+                    <span class="google-mark" aria-hidden="true">G</span>
+                    Continue with Google
+                </a>
+
                 <div class="text-center mt-4">
 
                     <span class="text-muted">
@@ -133,6 +141,21 @@
     private string Message = "";
 
     private bool IsLoading = false;
+
+    [SupplyParameterFromQuery]
+    private string? GoogleError { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (GoogleError == "not-configured")
+        {
+            Message = "Google login is not configured yet. Add the Google Client ID and Client Secret.";
+        }
+        else if (GoogleError == "failed")
+        {
+            Message = "Google login was cancelled or could not be completed.";
+        }
+    }
 
     private async Task LoginUserAsync()
     {

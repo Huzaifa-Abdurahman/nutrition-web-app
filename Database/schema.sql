@@ -17,6 +17,14 @@
 --   The Role column says which one it is: 'User' or 'Nutrition'.
 -- =====================================================================
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET ARITHABORT ON;
+SET NUMERIC_ROUNDABORT OFF;
+
 
 -- 1. Users: every account (user or nutrition expert)
 IF OBJECT_ID('Users', 'U') IS NULL
@@ -28,18 +36,41 @@ BEGIN
         Email NVARCHAR(150) NOT NULL UNIQUE,
         PasswordHash NVARCHAR(500) NOT NULL,
         Role NVARCHAR(30) NOT NULL DEFAULT 'User',   -- 'User' or 'Nutrition'
+        AuthProvider NVARCHAR(30) NULL,
+        ExternalProviderId NVARCHAR(200) NULL,
         CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
     );
 END;
 
+IF COL_LENGTH('Users', 'AuthProvider') IS NULL
+    ALTER TABLE Users ADD AuthProvider NVARCHAR(30) NULL;
 
--- 2. UserProfiles: one row per user (age, height, weight, goal)
+IF COL_LENGTH('Users', 'ExternalProviderId') IS NULL
+    ALTER TABLE Users ADD ExternalProviderId NVARCHAR(200) NULL;
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'UX_Users_ExternalLogin'
+      AND object_id = OBJECT_ID('Users')
+)
+BEGIN
+    EXEC('
+        CREATE UNIQUE INDEX UX_Users_ExternalLogin
+        ON Users (AuthProvider, ExternalProviderId)
+        WHERE AuthProvider IS NOT NULL AND ExternalProviderId IS NOT NULL
+    ');
+END;
+
+
+-- 2. UserProfiles: one row per user (gender, age, height, weight, goal)
 IF OBJECT_ID('UserProfiles', 'U') IS NULL
 BEGIN
     CREATE TABLE UserProfiles
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         UserId INT NOT NULL UNIQUE,                  -- one profile per user
+        Gender NVARCHAR(10) NOT NULL DEFAULT 'Male', -- 'Male' or 'Female' (used by the calorie formula)
         Age INT NOT NULL,
         HeightCm DECIMAL(6,2) NOT NULL,
         WeightKg DECIMAL(6,2) NOT NULL,

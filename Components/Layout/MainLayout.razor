@@ -1,6 +1,12 @@
 ﻿@inherits LayoutComponentBase
 @implements IDisposable
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using NutritionCalculatorApp.Services
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserService UserService
+@inject UserSession UserSession
 
 <div class="min-vh-100">
 
@@ -119,9 +125,27 @@
     // Shows a bar that slides across the top while a new page opens
     private bool showTopBar = false;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnPageChanged;
+
+        if (!UserSession.IsLoggedIn)
+        {
+            AuthenticationState state =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            string? userIdValue = state.User.FindFirstValue("app_user_id");
+
+            if (int.TryParse(userIdValue, out int userId))
+            {
+                var user = await UserService.GetByIdAsync(userId);
+
+                if (user != null)
+                {
+                    UserSession.SetUser(user);
+                }
+            }
+        }
     }
 
     private async void OnPageChanged(object? sender, LocationChangedEventArgs e)

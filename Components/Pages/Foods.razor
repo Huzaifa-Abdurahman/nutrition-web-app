@@ -91,6 +91,11 @@
         }
         else if (UsdaResults.Count > 0)
         {
+            @if (!string.IsNullOrEmpty(SaveUsdaMessage))
+            {
+                <div class="alert alert-info">@SaveUsdaMessage</div>
+            }
+
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
@@ -101,6 +106,7 @@
                             <th>Protein (g)</th>
                             <th>Carbs (g)</th>
                             <th>Fat (g)</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -120,6 +126,13 @@
                                 <td>@item.Protein</td>
                                 <td>@item.Carbs</td>
                                 <td>@item.Fat</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary rounded-pill"
+                                            @onclick="() => SaveUsdaFoodAsync(item)">
+                                        Save to my foods
+                                    </button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -259,7 +272,48 @@
     private bool UsdaLoading = false;
     private string UsdaMessage = "";
 
+    // Shows the result of "Save to my foods"
+    private string SaveUsdaMessage = "";
+
     private bool IsLoading = true;
+
+    // Copies one USDA result into our own FoodItems table.
+    // USDA gives values per 100 g, and so does our app, so no change is needed.
+    private async Task SaveUsdaFoodAsync(UsdaFood item)
+    {
+        SaveUsdaMessage = "";
+
+        // Do not save the same food name twice
+        bool alreadySaved = FoodList.Any(f =>
+            f.FoodName.Equals(item.Name, StringComparison.OrdinalIgnoreCase));
+
+        if (alreadySaved)
+        {
+            SaveUsdaMessage = "\"" + item.Name + "\" is already in your food list.";
+            return;
+        }
+
+        FoodItem food = new()
+        {
+            // The database column holds at most 100 characters
+            FoodName = item.Name.Length > 100 ? item.Name.Substring(0, 100) : item.Name,
+            Category = "Other",
+            Calories = item.Calories,
+            Protein = item.Protein,
+            Carbs = item.Carbs,
+            Fats = item.Fat,
+            Fiber = item.Fiber,
+            Sugar = item.Sugar
+        };
+
+        bool saved = await FoodService.AddAsync(food);
+
+        SaveUsdaMessage = saved
+            ? "\"" + food.FoodName + "\" was added to your food list."
+            : "Sorry, this food could not be saved.";
+
+        await LoadFoodsAsync();
+    }
 
     private IEnumerable<FoodItem> FilteredFoods =>
         FoodList.Where(f =>

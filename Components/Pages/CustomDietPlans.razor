@@ -6,6 +6,7 @@
 
 @inject DietPlanService DietPlanService
 @inject FoodService FoodService
+@inject NutritionCalculatorService CalculatorService
 @inject UserSession UserSession
 
 <PageTitle>My Custom Diet Plans</PageTitle>
@@ -72,14 +73,6 @@
                                 <option value="Muscle Gain">Muscle Gain</option>
                                 <option value="General Fitness">General Fitness</option>
                             </InputSelect>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">
-                                Estimated Daily Calories
-                            </label>
-                            <InputNumber class="form-control"
-                                         @bind-Value="Plan.EstimatedCalories" />
                         </div>
 
                         <hr />
@@ -188,9 +181,9 @@
                     </p>
 
                     <div class="bg-white rounded-3 p-3 mb-3">
-                        <small>Estimated Calories</small>
+                        <small>Estimated Calories (added up from your meals)</small>
                         <h3 class="section-heading">
-                            @Plan.EstimatedCalories kcal
+                            @Plan.EstimatedCalories.ToString("N0") kcal
                         </h3>
                     </div>
 
@@ -204,6 +197,53 @@
                     <p class="small text-muted mb-0">
                         Your custom plan will be saved to your account.
                     </p>
+
+                </div>
+
+                <div class="card p-4 mt-4">
+
+                    <h4 class="section-heading">My Saved Plans</h4>
+
+                    @if (MyPlans.Count == 0)
+                    {
+                        <p class="text-muted-custom mb-0">
+                            You have not saved any plans yet.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var myPlan in MyPlans)
+                        {
+                            <div class="border-bottom py-3">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@myPlan.PlanName</strong>
+                                        <div class="small text-muted">
+                                            @myPlan.FitnessGoal · @myPlan.EstimatedCalories.ToString("N0") kcal
+                                        </div>
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => DeletePlanAsync(myPlan.Id)">
+                                        Delete
+                                    </button>
+                                </div>
+
+                                <ul class="small mt-2 mb-0">
+                                    @foreach (var planMeal in myPlan.Meals)
+                                    {
+                                        <li>
+                                            @planMeal.MealType: @(planMeal.Food?.FoodName ?? "Food")
+                                            (@planMeal.QuantityInGrams g)
+                                        </li>
+                                    }
+                                </ul>
+
+                            </div>
+                        }
+                    }
 
                 </div>
 
@@ -222,6 +262,9 @@
 
     private List<FoodItem> Foods = new();
 
+    // The custom plans this user has already saved
+    private List<DietPlan> MyPlans = new();
+
     private int NewFoodId;
 
     private string NewMealType = "Breakfast";
@@ -239,7 +282,30 @@
         if (UserSession.IsLoggedIn)
         {
             Foods = await FoodService.GetAllAsync();
+            await LoadMyPlansAsync();
         }
+    }
+
+    private async Task LoadMyPlansAsync()
+    {
+        MyPlans = await DietPlanService.GetByUserAsync(UserSession.CurrentUser!.Id);
+    }
+
+    // Adds up the calories of every meal in the plan
+    private void UpdateTotalCalories()
+    {
+        decimal total = 0;
+
+        foreach (DietPlanMeal meal in Plan.Meals)
+        {
+            if (meal.Food != null)
+            {
+                total = total + CalculatorService.CalculateCalories(
+                    meal.Food, meal.QuantityInGrams);
+            }
+        }
+
+        Plan.EstimatedCalories = Math.Round(total, 0);
     }
 
     private void AddMeal()
@@ -262,6 +328,8 @@
                 QuantityInGrams = NewQuantity
             });
 
+        UpdateTotalCalories();
+
         NewFoodId = 0;
         NewQuantity = 100;
     }
@@ -269,6 +337,7 @@
     private void RemoveMeal(DietPlanMeal meal)
     {
         Plan.Meals.Remove(meal);
+        UpdateTotalCalories();
     }
 
     private async Task SavePlanAsync()
@@ -290,7 +359,9 @@
             Plan.IsCustom = true;
             Plan.CreatedByUserId = UserSession.CurrentUser.Id;
 
-            
+            // Make sure the calories match the meals before saving
+            UpdateTotalCalories();
+
             int rowsAffected = await DietPlanService.AddAsync(Plan);
 
             bool result = rowsAffected > 0;
@@ -306,6 +377,8 @@
                     {
                         Meals = new List<DietPlanMeal>()
                     };
+
+                await LoadMyPlansAsync();
             }
         }
         catch (Exception)
@@ -317,5 +390,18 @@
         {
             IsSaving = false;
         }
+    }
+
+    private async Task DeletePlanAsync(int planId)
+    {
+        // The list only holds this user's own plans, so only those can be deleted
+        bool deleted = await DietPlanService.DeleteAsync(planId);
+
+        IsSuccess = deleted;
+        Message = deleted
+            ? "The plan was deleted."
+            : "Could not delete this plan.";
+
+        await LoadMyPlansAsync();
     }
 }

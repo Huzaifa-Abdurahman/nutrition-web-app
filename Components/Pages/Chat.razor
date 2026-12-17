@@ -30,6 +30,13 @@
     }
     else
     {
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="alert alert-danger py-2">
+                @ErrorMessage
+            </div>
+        }
+
         <div class="row g-4">
 
             <div class="col-md-4">
@@ -49,7 +56,11 @@
                         <button type="button"
                                 class="chat-contact @(person.Id == SelectedId ? "active" : "")"
                                 @onclick="() => SelectContactAsync(person.Id)">
-                            <strong>@person.FullName</strong>
+                            <span class="contact-avatar">@GetInitials(person.FullName)</span>
+                            <span>
+                                <strong>@person.FullName</strong>
+                                <small class="d-block text-muted">@GetRoleLabel(person.Role)</small>
+                            </span>
                         </button>
                     }
 
@@ -67,6 +78,15 @@
                     }
                     else
                     {
+                        <div class="chat-header">
+                            <div>
+                                <strong>@SelectedContact?.FullName</strong>
+                                <small class="d-block text-muted">
+                                    @GetRoleLabel(SelectedContact?.Role)
+                                </small>
+                            </div>
+                        </div>
+
                         <div class="chat-box">
 
                             @if (Messages.Count == 0)
@@ -80,7 +100,7 @@
                             {
                                 <div class="bubble-row @(IsMine(m) ? "mine" : "theirs")">
                                     <div class="bubble">
-                                        <small class="bubble-name">@m.SenderName</small>
+                                        <small class="bubble-name">@GetSenderName(m)</small>
                                         <div>@m.MessageText</div>
                                         <small class="bubble-time">
                                             @m.SentAt.ToString("dd MMM, HH:mm")
@@ -97,11 +117,15 @@
 
                             <input class="form-control"
                                    placeholder="Type a message..."
+                                   maxlength="1000"
+                                   disabled="@IsSending"
                                    @bind="NewMessage"
                                    @bind:event="oninput" />
 
-                            <button type="submit" class="btn btn-primary rounded-pill px-4">
-                                Send
+                            <button type="submit"
+                                    class="btn btn-primary rounded-pill px-4"
+                                    disabled="@IsSending">
+                                @(IsSending ? "Sending..." : "Send")
                             </button>
 
                         </form>
@@ -123,6 +147,11 @@
     private int SelectedId = 0;
     private string NewMessage = "";
     private string ContactTitle = "";
+    private string ErrorMessage = "";
+    private bool IsSending;
+
+    private User? SelectedContact =>
+        Contacts.FirstOrDefault(person => person.Id == SelectedId);
 
     private PeriodicTimer? timer;
 
@@ -131,13 +160,32 @@
         if (!UserSession.IsLoggedIn)
             return;
 
-        // Nutrition experts talk to users, and users talk to experts
-        bool iAmNutrition = UserSession.CurrentUser!.Role == "Nutrition";
-        string otherRole = iAmNutrition ? "User" : "Nutrition";
-        ContactTitle = iAmNutrition ? "Users" : "Nutrition experts";
+        try
+        {
+            // Nutrition experts talk to users, and users talk to experts.
+            // Compare normalized role values because older database rows may
+            // contain different casing or surrounding spaces.
+            bool iAmNutrition = IsNutritionRole(UserSession.CurrentUser!.Role);
+            ContactTitle = iAmNutrition ? "Users" : "Nutrition experts";
 
-        List<User> everyone = await UserService.GetAllAsync();
-        Contacts = everyone.Where(u => u.Role == otherRole).ToList();
+            List<User> everyone = await UserService.GetAllAsync();
+            Contacts = everyone
+                .Where(person =>
+                    person.Id != UserSession.CurrentUser.Id &&
+                    IsNutritionRole(person.Role) != iAmNutrition)
+                .OrderBy(person => person.FullName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // With one available person there is no useful selection step.
+            if (Contacts.Count == 1)
+            {
+                await SelectContactAsync(Contacts[0].Id);
+            }
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "The chat contacts could not be loaded. Please refresh the page.";
+        }
 
         // Check for new messages every 3 seconds
         timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
@@ -146,19 +194,39 @@
 
     private async Task RefreshLoopAsync()
     {
-        while (timer != null && await timer.WaitForNextTickAsync())
+        try
         {
-            if (SelectedId != 0)
+            while (timer != null && await timer.WaitForNextTickAsync())
             {
-                await LoadMessagesAsync();
-                await InvokeAsync(StateHasChanged);
+                if (SelectedId != 0)
+                {
+                    await LoadMessagesAsync();
+                    await InvokeAsync(StateHasChanged);
+                }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when the user leaves the chat page.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Expected when the timer is disposed during navigation.
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "New messages could not be refreshed automatically.";
+            await InvokeAsync(StateHasChanged);
         }
     }
 
     private async Task SelectContactAsync(int personId)
     {
+        if (!Contacts.Any(person => person.Id == personId))
+            return;
+
         SelectedId = personId;
+        ErrorMessage = "";
         await LoadMessagesAsync();
     }
 
@@ -180,17 +248,67 @@
     {
         string text = NewMessage.Trim();
 
-        if (text == "" || SelectedId == 0)
+        if (text == "" || SelectedContact == null || IsSending)
             return;
 
-        await MessageService.SendAsync(
-            UserSession.CurrentUser!.Id,
-            SelectedId,
-            text
-        );
+        IsSending = true;
+        ErrorMessage = "";
 
-        NewMessage = "";
-        await LoadMessagesAsync();
+        try
+        {
+            bool sent = await MessageService.SendAsync(
+                UserSession.CurrentUser!.Id,
+                SelectedId,
+                text
+            );
+
+            if (!sent)
+            {
+                ErrorMessage = "The message could not be sent to this account.";
+                return;
+            }
+
+            NewMessage = "";
+            await LoadMessagesAsync();
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "The message could not be sent. Please try again.";
+        }
+        finally
+        {
+            IsSending = false;
+        }
+    }
+
+    private string GetSenderName(ChatMessage message)
+    {
+        return IsMine(message)
+            ? $"{UserSession.CurrentUser!.FullName} (You)"
+            : message.SenderName;
+    }
+
+    private static bool IsNutritionRole(string? role)
+    {
+        return string.Equals(
+            role?.Trim(),
+            "Nutrition",
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetRoleLabel(string? role)
+    {
+        return IsNutritionRole(role) ? "Nutrition expert" : "User";
+    }
+
+    private static string GetInitials(string name)
+    {
+        string[] parts = name.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        return string.Concat(parts.Take(2).Select(part =>
+            char.ToUpperInvariant(part[0])));
     }
 
     public void Dispose()

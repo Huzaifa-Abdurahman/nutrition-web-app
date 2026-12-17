@@ -8,6 +8,9 @@ namespace NutritionCalculatorApp.Models
         [Required]
         public int UserId { get; set; }
 
+        [Required(ErrorMessage = "Please select your gender")]
+        public string Gender { get; set; } = "Male";
+
         [Range(13, 100, ErrorMessage = "Age must be between 13 and 100")]
         public int Age { get; set; }
 
