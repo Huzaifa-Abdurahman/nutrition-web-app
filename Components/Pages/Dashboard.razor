@@ -1,5 +1,4 @@
 ﻿@page "/dashboard"
-@rendermode InteractiveServer
 
 @using NutritionCalculatorApp.Models
 @using NutritionCalculatorApp.Services
@@ -16,30 +15,23 @@
 
     @if (!UserSession.IsLoggedIn)
     {
-        <div class="alert alert-warning">
-            Please <NavLink href="/login">login</NavLink> to view your dashboard.
-        </div>
+        <PageHero Photo="dashboard" Label="Daily overview" Title="Your nutrition dashboard"
+                  Description="Log in to see your meals, daily totals and calorie goal.">
+            <a href="/login" class="btn btn-light mt-3 px-4 rounded-pill">Log in</a>
+            <a href="/register" class="btn btn-outline-light mt-3 ms-2 rounded-pill">Register</a>
+        </PageHero>
     }
     else
     {
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-
-            <div>
-                <span class="badge-soft">YOUR DAILY OVERVIEW</span>
-
-                <h2 class="section-heading mt-3">
-                    Welcome, @UserSession.CurrentUser!.FullName!
-                </h2>
-
-                <p class="text-muted-custom">
-                    Here's your nutrition summary for today.
-                </p>
-            </div>
-
-            <div class="text-muted-custom">
-                <span class="fw-semibold">@DateTime.Today.ToString("dddd, dd MMMM yyyy")</span>
-            </div>
-
+        <PageHero Photo="dashboard" Label="@DateTime.Today.ToString("dddd, d MMMM yyyy")"
+                  Title="@($"Welcome, {UserSession.CurrentUser!.FullName}")" Description="Your meals and nutrition for today." />
+        <div class="dashboard-header">
+            <nav aria-label="Dashboard shortcuts">
+                <a href="/calculator">Calculator</a>
+                <a href="/foods">Foods</a>
+                <a href="/profile">Profile</a>
+                <a href="/food-diary" class="btn btn-primary rounded-pill">+ Add food</a>
+            </nav>
         </div>
 
         @if (IsLoading)
@@ -58,11 +50,11 @@
                 </div>
             }
 
-            <div class="row g-4 mb-4">
+            <div class="row g-3 mb-4 metrics">
 
                 <div class="col-md-6 col-xl-3">
                     <div class="card p-4 h-100">
-                        <span class="text-muted-custom">Calories Consumed</span>
+                        <div class="metric-label"><AppIcon Name="flame" />Calories consumed</div>
                         <h2 class="section-heading mt-2">
                             @Totals["Calories"].ToString("N0")
                         </h2>
@@ -75,8 +67,8 @@
 
                             <div class="progress mt-2" style="height:8px;">
                                 <div class="progress-bar"
-                                     role="progressbar"
-                                     style="width:@(GoalPercent)%; background-color:var(--parrot);">
+                                     aria-label="Daily calorie goal" aria-valuenow="@((int)GoalPercent)" role="progressbar"
+                                     style="width:@((int)GoalPercent)%; background-color:var(--terracotta);">
                                 </div>
                             </div>
 
@@ -100,7 +92,7 @@
 
                 <div class="col-md-6 col-xl-3">
                     <div class="card p-4 h-100">
-                        <span class="text-muted-custom">Protein</span>
+                        <div class="metric-label"><AppIcon Name="protein" />Protein</div>
                         <h2 class="section-heading mt-2">
                             @Totals["Protein"].ToString("N1") g
                         </h2>
@@ -110,7 +102,7 @@
 
                 <div class="col-md-6 col-xl-3">
                     <div class="card p-4 h-100">
-                        <span class="text-muted-custom">Carbohydrates</span>
+                        <div class="metric-label"><AppIcon Name="grain" />Carbohydrates</div>
                         <h2 class="section-heading mt-2">
                             @Totals["Carbs"].ToString("N1") g
                         </h2>
@@ -120,7 +112,7 @@
 
                 <div class="col-md-6 col-xl-3">
                     <div class="card p-4 h-100">
-                        <span class="text-muted-custom">Fats</span>
+                        <div class="metric-label"><AppIcon Name="drop" />Fats</div>
                         <h2 class="section-heading mt-2">
                             @Totals["Fats"].ToString("N1") g
                         </h2>
@@ -149,8 +141,8 @@
 
                         @if (Entries.Count == 0)
                         {
-                            <div class="text-center py-5">
-                                <div class="display-4">🥗</div>
+                            <div class="text-center diary-blank py-3">
+                                <ToolArt Name="diary" />
                                 <h5 class="section-heading mt-3">
                                     No meals recorded yet
                                 </h5>
@@ -210,7 +202,7 @@
 
                 <div class="col-lg-5">
 
-                    <div class="card p-4 mb-4">
+                    <div class="card p-4 h-100">
 
                         <h4 class="section-heading mb-4">
                             Nutrition Summary
@@ -234,7 +226,7 @@
 
                                 <div class="progress" style="height:10px;">
                                     <div class="progress-bar"
-                                         role="progressbar"
+                                         aria-hidden="true"
                                          style="width:@GetVisualWidth(Totals[nutrient.Item2])%; background-color:var(--terracotta);">
                                     </div>
                                 </div>
@@ -243,45 +235,15 @@
                         }
 
                         <small class="text-muted">
-                            Bars represent a visual scale of current intake,
-                            not a percentage of a personalized target.
+                            Bars compare grams eaten today. The longest bar shows the highest intake.
                         </small>
 
                     </div>
 
-                    <div class="card bg-cream p-4">
-
-                        <h5 class="section-heading">
-                            Quick Actions
-                        </h5>
-
-                        <div class="d-grid gap-2 mt-3">
-
-                            <NavLink href="/calculator"
-                                     class="btn btn-primary rounded-pill">
-                                Calculate Nutrition
-                            </NavLink>
-
-                            <NavLink href="/foods"
-                                     class="btn btn-outline-primary rounded-pill">
-                                Search Foods
-                            </NavLink>
-
-                            <NavLink href="/profile"
-                                     class="btn btn-outline-primary rounded-pill">
-                                Update Profile
-                            </NavLink>
-
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
         }
     }
-
 </div>
 
 @code {
@@ -350,8 +312,10 @@
         }
     }
 
-    private double GetVisualWidth(decimal value)
+    private string GetVisualWidth(decimal value)
     {
-        return (double)Math.Clamp(value, 0m, 100m);
+        decimal largest = Math.Max(Math.Max(Totals["Protein"], Totals["Carbs"]),
+                                   Math.Max(Totals["Fats"], Totals["Fiber"]));
+        return largest > 0 ? (value * 100 / largest).ToString("0") : "0";
     }
 }

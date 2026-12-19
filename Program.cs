@@ -50,10 +50,17 @@ builder.Services
         options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
             ?? "not-configured";
         options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-        options.SaveTokens = true;
+        options.SaveTokens = false;
 
         options.Events.OnCreatingTicket = async context =>
         {
+            if (!context.User.TryGetProperty("verified_email", out var verifiedEmail) ||
+                verifiedEmail.ValueKind != System.Text.Json.JsonValueKind.True)
+            {
+                context.Fail("Google did not return a verified email address.");
+                return;
+            }
+
             string googleId = context.User.GetProperty("id").GetString() ?? "";
             string email = context.User.GetProperty("email").GetString() ?? "";
             string fullName = context.User.TryGetProperty("name", out var nameElement)
@@ -119,6 +126,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseStatusCodePagesWithReExecute("/not-found");
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -140,7 +148,9 @@ app.MapGet("/auth/google", (
 
     string safeReturnUrl = !string.IsNullOrWhiteSpace(returnUrl) &&
                            returnUrl.StartsWith('/') &&
-                           !returnUrl.StartsWith("//")
+                           !returnUrl.StartsWith("//") &&
+                           !returnUrl.Contains('\\') &&
+                           !returnUrl.Any(char.IsControl)
         ? returnUrl
         : "/dashboard";
 

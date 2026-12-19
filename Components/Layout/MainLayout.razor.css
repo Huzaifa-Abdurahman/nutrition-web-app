@@ -29,58 +29,36 @@
     }
 }
 
-/* Footer */
-
 .app-footer {
-    margin-top: 4rem;
-    background-color: var(--white);
-    border-top: 1px solid var(--border-soft);
-    color: var(--text-dark);
+    background: #092a22;
+    color: #fffdf5;
+    margin-top: 3rem;
 }
-
-.footer-logo {
-    height: 110px;
-    width: auto;
+.footer-inner {
+    max-width: 1400px;
+    margin: auto;
+    padding: 56px clamp(20px, 6vw, 94px) 28px;
+    display: grid;
+    grid-template-columns: 2.4fr repeat(3, 1fr);
+    gap: 36px 18px;
 }
-
-.footer-title {
-    font-weight: 800;
-    color: var(--brown);
-    margin-bottom: 0.9rem;
+.footer-brand a {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.3rem;
+    letter-spacing: -.04em;
+    font-weight: 700;
 }
-
-.footer-text {
-    color: var(--brown-light);
-    font-size: 0.95rem;
-    margin-bottom: 0;
-}
-
-.footer-links {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.footer-links li {
-    margin-bottom: 0.5rem;
-}
-
-.footer-links ::deep a {
-    color: var(--text-dark);
-    font-size: 0.95rem;
-}
-
-.footer-links ::deep a:hover {
-    color: var(--brown);
-    text-decoration: underline;
-}
-
-.footer-line {
-    border-color: var(--border-soft);
-    margin: 2rem 0 1rem;
-}
-
-.footer-bottom {
-    color: var(--brown-light);
-    font-size: 0.9rem;
+.footer-brand img { background: ivory; padding: 5px; border-radius: 50%; }
+.footer-brand p { font: 1.4rem Georgia, serif; margin: 16px 0 0; }
+.footer-brand em, .app-footer h2 { color: #cdf29e; }
+.app-footer h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .13em; }
+.app-footer a { color: inherit; }
+.app-footer nav a { display: block; width: fit-content; padding-block: 5px; font-size: .96rem; }
+.app-footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-inner small { grid-column: 1/-1; border-top: 1px solid #ffffff30; padding-top: 18px; color: #bfd0c8; }
+@media (max-width: 880px) {
+    .footer-inner { grid-template-columns: repeat(3, 1fr); column-gap: 10px; }
+    .footer-brand { grid-column: 1/-1; }
 }

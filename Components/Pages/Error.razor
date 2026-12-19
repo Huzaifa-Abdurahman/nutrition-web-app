@@ -3,8 +3,10 @@
 
 <PageTitle>Error</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<PageHero Photo="error" Label="Unexpected error" Title="Something went wrong."
+          Description="Please try again in a moment.">
+    <a href="/" class="btn btn-light rounded-pill mt-3">Back to home</a>
+</PageHero>
 
 @if (ShowRequestId)
 {

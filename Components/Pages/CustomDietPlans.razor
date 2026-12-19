@@ -13,13 +13,8 @@
 
 <div class="container-fluid py-4">
 
-    <div class="mb-4">
-        <span class="badge-soft">PERSONALIZED MEAL PLANNING</span>
-        <h2 class="section-heading mt-3">Create Your Own Diet Plan</h2>
-        <p class="text-muted-custom">
-            Build a meal plan using your preferred foods and quantities.
-        </p>
-    </div>
+    <PageHero Photo="custom" Label="Meal planning" Title="Create Your Own Diet Plan"
+              Description="Choose ingredients and portions for each meal." />
 
     @if (!UserSession.IsLoggedIn)
     {

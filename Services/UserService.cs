@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Identity;
 using NutritionCalculatorApp.Models;
@@ -96,37 +96,24 @@ namespace NutritionCalculatorApp.Services
 
             string findQuery = @"
                 SELECT TOP 1 * FROM Users
-                WHERE (AuthProvider = 'Google' AND ExternalProviderId = @GoogleId)
-                   OR LOWER(Email) = LOWER(@Email)
-                ORDER BY CASE
-                    WHEN AuthProvider = 'Google' AND ExternalProviderId = @GoogleId
-                    THEN 0 ELSE 1 END";
+                WHERE AuthProvider = 'Google' AND ExternalProviderId = @GoogleId";
 
             await using (SqlCommand findCmd = new(findQuery, con))
             {
                 findCmd.Parameters.AddWithValue("@GoogleId", googleId);
-                findCmd.Parameters.AddWithValue("@Email", email);
-
                 await using SqlDataReader reader = await findCmd.ExecuteReaderAsync();
-
                 if (await reader.ReadAsync())
-                {
-                    User existing = ReadUser(reader);
-                    await reader.CloseAsync();
+                    return ReadUser(reader);
+            }
 
-                    string linkQuery = @"
-                        UPDATE Users
-                        SET AuthProvider = 'Google',
-                            ExternalProviderId = @GoogleId
-                        WHERE Id = @Id";
-
-                    await using SqlCommand linkCmd = new(linkQuery, con);
-                    linkCmd.Parameters.AddWithValue("@GoogleId", googleId);
-                    linkCmd.Parameters.AddWithValue("@Id", existing.Id);
-                    await linkCmd.ExecuteNonQueryAsync();
-
-                    return existing;
-                }
+            // An existing account must authenticate with its current sign-in method.
+            // Linking a new provider requires a separate authenticated flow.
+            const string emailQuery = @"SELECT TOP 1 1 FROM Users WHERE LOWER(Email) = LOWER(@Email)";
+            await using (SqlCommand emailCmd = new(emailQuery, con))
+            {
+                emailCmd.Parameters.AddWithValue("@Email", email);
+                if (await emailCmd.ExecuteScalarAsync() is not null)
+                    throw new InvalidOperationException("Sign in using your existing account method.");
             }
 
             User user = new()

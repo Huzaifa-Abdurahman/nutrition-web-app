@@ -10,27 +10,8 @@
 
 <div class="container-fluid py-4">
 
-    <div class="rounded-4 p-4 p-md-5 mb-5"
-         style="background:var(--cream);">
-
-        <span class="badge-soft">PRE-DESIGNED NUTRITION</span>
-
-        <h1 class="display-5 fw-bold mt-3"
-            style="color:var(--brown);">
-            Find Your Perfect Diet Plan
-        </h1>
-
-        <p class="text-muted-custom fs-5">
-            Explore daily meal plans designed around different
-            fitness and lifestyle goals.
-        </p>
-
-        <img src="images/banners/healthy-food.jpg"
-             class="img-fluid rounded-4 mt-3"
-             style="width:100%;height:250px;object-fit:cover;"
-             alt="Healthy diet meals" />
-
-    </div>
+    <PageHero Photo="plans" Label="Daily menus" Title="Find Your Perfect Diet Plan"
+              Description="Explore a full day of meals for your fitness goal." />
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
@@ -40,13 +21,13 @@
             </p>
         </div>
 
-        <select class="form-select" style="max-width:250px;"
+        <select class="form-select" style="max-width:250px;" aria-label="Filter by goal"
                 @bind="SelectedGoal">
             <option value="All">All Goals</option>
-            <option value="Healthy Living">Healthy Living</option>
-            <option value="Weight Management">Weight Management</option>
-            <option value="Muscle Gain">Muscle Gain</option>
-            <option value="General Fitness">General Fitness</option>
+            @foreach (var goal in Plans.Where(p => !p.IsCustom).Select(p => p.FitnessGoal).Distinct().Order())
+            {
+                <option value="@goal">@goal</option>
+            }
         </select>
     </div>
 
@@ -75,12 +56,9 @@
 
                     <div class="card h-100 overflow-hidden">
 
-                        <img src="@GetPlanImage(plan)"
-                             class="food-image rounded-0"
-                             style="height:210px;"
-                             alt="@plan.PlanName" />
+                        <PlanArt Goal="@plan.FitnessGoal" ImageUrl="@plan.ImageUrl" />
 
-                        <div class="p-4 d-flex flex-column h-100">
+                        <div class="p-4 d-flex flex-column flex-grow-1">
 
                             <span class="badge-soft align-self-start">
                                 @plan.FitnessGoal
@@ -94,14 +72,14 @@
                                 @plan.Description
                             </p>
 
-                            <div class="bg-cream rounded-3 p-3 mb-3">
+                            <div class="bg-cream rounded-3 p-3 mb-3 mt-auto">
                                 <small>Estimated Daily Calories</small>
                                 <h4 class="section-heading mb-0 mt-1">
                                     @plan.EstimatedCalories kcal
                                 </h4>
                             </div>
 
-                            <button class="btn btn-primary rounded-pill mt-auto"
+                            <button class="btn btn-primary rounded-pill"
                                     @onclick="() => ShowDetails(plan)">
                                 View Plan Details
                             </button>
@@ -210,10 +188,4 @@
         SelectedPlan = plan;
     }
 
-    private string GetPlanImage(DietPlan plan)
-    {
-        return string.IsNullOrWhiteSpace(plan.ImageUrl)
-            ? "images/meals/default.jpg"
-            : plan.ImageUrl;
-    }
 }

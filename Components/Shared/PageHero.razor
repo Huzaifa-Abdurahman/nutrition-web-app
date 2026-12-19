@@ -1,0 +1,17 @@
+<header class="page-hero">
+    <img src="@($"images/banners/{Photo}.jpg")" alt="" />
+    <div>
+        <span>@Label</span>
+        <h1>@Title</h1>
+        <p>@Description</p>
+        @ChildContent
+    </div>
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Photo { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

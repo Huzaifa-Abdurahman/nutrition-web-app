@@ -30,6 +30,10 @@
     color: var(--brown-light);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .loading-slider { animation: none; width: 100%; }
+}
+
 @keyframes loading-slide {
     0% {
         transform: translateX(-100%);

@@ -1,0 +1,70 @@
+<svg aria-hidden="true" class="tool-art" viewBox="0 0 180 112" fill="#fffdf0" stroke="#153e32" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="91" cy="99" rx="63" ry="5" fill="#14392c" opacity=".11" stroke="none" />
+    @switch (Name)
+    {
+        case "search":
+            <path fill="#f7794d" d="M72 35C22 13 26 99 63 94Q72 90 81 94C118 99 123 13 72 35Z"/>
+            <path fill="#91c663" d="M72 30Q47 30 46 10Q69 9 72 30Z"/>
+            <path d="M72 36Q72 21 83 14M48 47q-6 7-4 16" fill="none"/>
+            <g transform="rotate(-44 111 45)">
+                <rect x="105" y="68" width="12" height="43" rx="6" fill="#175443"/>
+                <circle cx="111" cy="45" r="30" fill="#ffce65"/>
+                <circle cx="111" cy="45" r="23" fill="#e1f4ec" fill-opacity=".8"/>
+                <path d="M98 37q5-9 15-8" fill="none" stroke="white" stroke-width="5"/>
+            </g>
+            break;
+        case "calculate":
+            <g transform="rotate(-10 80 56)">
+                <rect x="47" y="14" width="68" height="87" rx="10" fill="#114d40"/>
+                <rect x="47" y="9" width="68" height="87" rx="10" fill="#89cbb8"/>
+                <rect x="56" y="19" width="50" height="21" rx="4"/>
+                <path d="M88 25h9l-7 9M72 29h8m-4-4v8" fill="none"/>
+                @for (int i = 0; i < 9; i++)
+                {
+                    <rect x="@(56+i%3*19)" y="@(48+i/3*15)" width="12" height="10" rx="3" fill="@(i==8 ? "#ff784d" : "#fffdf0")"/>
+                }
+            </g>
+            <circle cx="130" cy="76" r="22" fill="#ffbc45"/>
+            <path d="M130 54q0-18 21-17-3 18-21 17" fill="#93c458"/>
+            <path d="M119 66l2-2m-5 9 1-1" />
+            break;
+        case "diary":
+            <path fill="#398067" d="M26 29Q60 15 90 32Q120 15 154 29V98Q117 89 90 102Q61 89 26 98Z"/>
+            <path d="M32 21Q60 11 90 25Q119 11 148 21V91Q117 82 90 95Q60 82 32 91ZM90 25V95"/>
+            <path d="M45 63h31m-31 9h21m37-36h28m-28 11h32m-32 11h22" />
+            <path fill="#ef784c" d="M60 55Q32 37 51 33Q58 32 60 39Q67 25 75 37Q79 46 60 55Z"/>
+            <path fill="#ffca54" d="M109 83l6-15 38-38 9 9-38 38Z"/>
+            <path d="M115 68l9 9m21-39 9 9"/>
+            break;
+        case "dashboard":
+            <rect x="28" y="16" width="124" height="81" rx="9" fill="#194f42"/>
+            <rect x="28" y="11" width="124" height="80" rx="9"/>
+            <path d="M28 31h124M39 21h1m6 0h1m6 0h1"/>
+            <circle cx="63" cy="61" r="21" fill="#80c5a4"/>
+            <path d="M63 40v21l19 9a21 21 0 0 0-19-30" fill="#ffc54f"/>
+            <circle cx="63" cy="61" r="10"/>
+            <path d="M96 79V63h9v16zm16 0V53h9v26zm16 0V41h9v38z" fill="#fa865b"/>
+            break;
+        case "plans":
+            <circle cx="90" cy="56" r="47"/>
+            <circle cx="90" cy="56" r="37" fill="#ffdd8c"/>
+            <path d="M53 54A37 37 0 0 1 119 33L90 56Z" fill="#8dc86c"/>
+            <path d="M90 56l29-23q21 29-9 54Z" fill="#fc8966"/>
+            <path d="M68 45q16 0 17-16-14-2-17 16ZM69 72l4-3m8 10 5-4m15-28 14 16m-11-5 8 13M27 14v20q8 13 16 0V14m-8 0v80M149 56q0-35 10-42v80h-5V56Z"/>
+            break;
+        case "custom":
+            <g transform="rotate(8 91 54)">
+                <rect x="54" y="13" width="76" height="85" rx="8" fill="#f8b856"/>
+                <rect x="61" y="21" width="62" height="70" rx="3"/>
+                <rect x="77" y="8" width="30" height="17" rx="5" fill="#88cbbb"/>
+                <path d="M70 40l4 4 7-9m-11 21 4 4 7-9m-11 21 4 4 7-9m8-27h22M89 56h22M89 72h13" fill="none"/>
+            </g>
+            <circle cx="129" cy="76" r="22" fill="#185843"/>
+            <path d="M119 76h20m-10-10v20" stroke="#fffdf0" stroke-width="4"/>
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+}

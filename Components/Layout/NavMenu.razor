@@ -68,7 +68,8 @@
                 @if (UserSession.IsLoggedIn)
                 {
                     <span class="user-chip">
-                        Hi, @UserSession.CurrentUser!.FullName
+                        <UserAvatar UserId="UserSession.CurrentUser!.Id" Role="@UserSession.CurrentUser.Role" Size="32" />
+                        <span class="text-truncate ms-2">@UserSession.CurrentUser.FullName</span>
                     </span>
 
                     <button class="btn btn-outline-primary auth-btn rounded-pill"

@@ -12,55 +12,26 @@
 
 <div class="container-fluid py-4">
 
-    <div class="rounded-4 p-4 p-md-5 mb-4"
-         style="background:var(--cream);">
+    <PageHero Photo="foods" Label="Food library" Title="Explore Foods"
+              Description="Find ingredients and compare their nutrients.">
+        <div class="input-group mt-4">
 
-        <div class="row align-items-center g-4">
+            <span class="input-group-text bg-white">
+                <AppIcon Name="search" />
+            </span>
 
-            <div class="col-lg-7">
+            <input class="form-control"
+                   placeholder="Search food or category..."
+                   @bind="SearchText"
+                   @bind:event="oninput" />
 
-                <span class="badge-soft">FOOD LIBRARY</span>
-
-                <h1 class="display-5 fw-bold mt-3"
-                    style="color:var(--brown);">
-                    Discover Your Food
-                </h1>
-
-                <p class="text-muted-custom fs-5">
-                    Explore food items and understand their
-                    nutritional values before adding them to your meals.
-                </p>
-
-                <div class="input-group mt-4">
-
-                    <span class="input-group-text bg-white">
-                        🔍
-                    </span>
-
-                    <input class="form-control"
-                           placeholder="Search food or category..."
-                           @bind="SearchText"
-                           @bind:event="oninput" />
-
-                    <button class="btn btn-primary"
-                            @onclick="SearchFoodsAsync">
-                        Search
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div class="col-lg-5">
-                <img src="images/banners/healthy-food.jpg"
-                     class="img-fluid rounded-4"
-                     style="height:250px;width:100%;object-fit:cover;"
-                     alt="Healthy food selection" />
-            </div>
+            <button class="btn btn-primary"
+                    @onclick="SearchFoodsAsync">
+                Search
+            </button>
 
         </div>
-
-    </div>
+    </PageHero>
 
     <div class="card p-4 mb-4">
 
@@ -168,7 +139,7 @@
     else if (!FilteredFoods.Any())
     {
         <div class="card p-5 text-center">
-            <div class="display-4">🥗</div>
+            <AppIcon Name="meal" />
             <h4 class="section-heading mt-3">No foods found</h4>
             <p class="text-muted-custom">
                 Try another food name or category.

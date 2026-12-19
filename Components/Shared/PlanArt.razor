@@ -1,0 +1,76 @@
+@if (!string.IsNullOrWhiteSpace(ImageUrl) && !ImageUrl.EndsWith("images/meals/default.jpg", StringComparison.OrdinalIgnoreCase))
+{
+    <img src="@ImageUrl" class="food-image rounded-0" alt="" />
+}
+else
+{
+    <div class="tool-picture rounded-0 @Background" aria-hidden="true">
+        <svg viewBox="0 0 220 140" width="230" style="max-width:100%" stroke="#153e32" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="#fffdf1">
+            <ellipse cx="110" cy="124" rx="79" ry="6" fill="#133e30" stroke="none" opacity=".1" />
+            @switch (Goal.Trim())
+            {
+                case "Healthy Living":
+                    <!-- Salad bowl with citrus, tomatoes and greens -->
+                    <path d="M65 86Q24 77 36 54Q27 32 55 34Q65 14 80 34Q109 30 97 73Z" fill="#74b974"/>
+                    <path d="M83 78 54 42m12 15-16-3m26 14 2-19" fill="none"/>
+                    <circle cx="119" cy="53" r="34" fill="#ffc24f"/>
+                    <circle cx="119" cy="53" r="26" fill="#ffad37" stroke="#fff6cd"/>
+                    <path d="M119 27v52m-26-26h52m-44-18 36 36m-36 0 36-36" stroke="#fff6cd"/>
+                    <path d="M124 81Q127 32 182 30Q185 83 124 81Z" fill="#a8d672"/>
+                    <path d="M130 75 169 42m-18 15 2-13m-12 22 17 1"/>
+                    <circle cx="79" cy="70" r="23" fill="#ff7854"/>
+                    <path d="M70 50l10 5 9-6-4 10 6 5-12-3-9 4 5-7Z" fill="#337657"/>
+                    <path d="M39 73h142q-7 38-51 48H90Q46 111 39 73Z"/>
+                    <path d="M39 73h142l-4 13H43Z" fill="#69bba2"/>
+                    <path d="M65 94q8 11 22 15" fill="none"/>
+                    break;
+                case "Muscle Gain":
+                    <!-- Shaker and hand weight -->
+                    <path d="M111 32h65l-7 84q0 7-7 7h-37q-7 0-7-7Z" fill="#fff7e4"/>
+                    <path d="M115 67q14-7 29-1t29-2l-4 52q0 7-7 7h-37q-7 0-7-7Z" fill="#f6a46c"/>
+                    <path d="M119 28V13h23l6 15" fill="#69bba2"/>
+                    <rect x="106" y="25" width="75" height="17" rx="6" fill="#22604e"/>
+                    <path d="M163 52h-9m9 9h-5m4 9h-9"/>
+                    <path d="M143 72l-15 21h11l-4 17 18-24h-12Z" fill="#ffdc61"/>
+                    <g transform="rotate(-18 81 84)">
+                        <rect x="25" y="76" width="112" height="16" rx="6" fill="#ffcb65"/>
+                        <rect x="32" y="62" width="15" height="44" rx="6" fill="#67b09d"/>
+                        <rect x="46" y="53" width="20" height="62" rx="7" fill="#235d50"/>
+                        <rect x="115" y="62" width="15" height="44" rx="6" fill="#67b09d"/>
+                        <rect x="96" y="53" width="20" height="62" rx="7" fill="#235d50"/>
+                        <path d="M53 63v13m50-13v13" stroke="#94d3b2"/>
+                    </g>
+                    break;
+                case "Weight Loss":
+                case "Weight Management":
+                    <!-- Apple and a curled measuring tape -->
+                    <path d="M105 46C38 9 27 108 83 121Q92 123 105 118C160 144 191 9 105 46Z" fill="#fa7959"/>
+                    <path d="M105 48q0-24-13-35" fill="none" stroke-width="4"/>
+                    <path d="M105 36q6-34 43-24-9 30-43 24Z" fill="#81be60"/>
+                    <path d="M66 67q2-11 12-14" fill="none" stroke="#ffe3bb" stroke-width="5"/>
+                    <path d="M44 75q42 29 120 2 13-5 15 6l4 13q-80 35-142 1Z" fill="#ffcf56"/>
+                    <path d="M44 75q-10 4-6 14l3 8 13-15ZM179 83q-1 10-25 21l9 19q36-12 16-40Z" fill="#efa242"/>
+                    <path d="M57 86l-2 8m13-5-1 5m12-3-1 9m13-8v5m12-5v9m11-10 1 5m10-7 2 9m10-12 1 5m10-8 3 9m9-12 2 5"/>
+                    break;
+                default:
+                    <circle cx="110" cy="68" r="53"/>
+                    <circle cx="110" cy="68" r="42" fill="#b6dfad"/>
+                    <path d="M36 70h49l13-21 16 40 14-30 8 11h48" fill="none" stroke-width="5"/>
+                    break;
+            }
+            <path d="M22 23v14m-7-7h14m165 17v14m-7-7h14" />
+        </svg>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Goal { get; set; } = "";
+    [Parameter] public string? ImageUrl { get; set; }
+
+    private string Background => Goal.Trim() switch
+    {
+        "Muscle Gain" => "art-calculate",
+        "Weight Loss" or "Weight Management" => "art-dashboard",
+        _ => ""
+    };
+}

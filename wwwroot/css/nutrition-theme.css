@@ -6,23 +6,23 @@
 
 :root {
     /* Green text and dark accents (headings, links, brand) */
-    --brown: #2E7D32;
-    --brown-dark: #1B5E20;
-    --brown-light: #2F7F2B;
+    --brown: #163f33;
+    --brown-dark: #10372b;
+    --brown-light: #27684e;
 
     /* Light parrot green (primary buttons, highlights) */
     --parrot: #9BDB6B;
     --parrot-dark: #7CC850;
-    --parrot-soft: #E4F5D2;
+    --parrot-soft: #e1f4e7;
 
     /* Creamy white page, light green panels, green-tinted borders */
-    --cream-light: #FFFCF4;
-    --cream: #EEF8E4;
+    --cream-light: #f7f9f6;
+    --cream: #eef6ef;
     --cream-dark: #DDEFCB;
     --cream-border: #D5E6C4;
-    --border-soft: #D5E6C4;
+    --border-soft: #dce7df;
 
-    --terracotta: #6FBF45;
+    --terracotta: #27835f;
     --white: #FFFFFF;
     --text-dark: #1F2F1C;
 }
@@ -35,11 +35,11 @@
     text-decoration: none !important;
 }
 
-/* Primary - light parrot with dark text */
+/* Primary */
 .btn-primary {
-    background: var(--parrot) !important;
-    border-color: var(--parrot) !important;
-    color: var(--brown-dark) !important;
+    background: #17644b !important;
+    border-color: #17644b !important;
+    color: white !important;
 }
 
     .btn-primary:hover,
@@ -53,7 +53,7 @@
 /* Outline Primary */
 .btn-outline-primary {
     background: transparent !important;
-    border-color: var(--parrot-dark) !important;
+    border-color: #82aa92 !important;
     color: var(--brown) !important;
 }
 

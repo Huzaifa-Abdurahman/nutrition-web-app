@@ -15,13 +15,8 @@
 
 <div class="container py-4">
 
-    <div class="mb-4">
-        <span class="badge-soft">PERSONAL INFORMATION</span>
-        <h2 class="section-heading mt-3">My Profile</h2>
-        <p class="text-muted-custom">
-            Manage your personal information and fitness goals.
-        </p>
-    </div>
+    <PageHero Photo="profile" Label="Your account" Title="My Profile"
+              Description="Update your details, activity level and fitness goals." />
 
     @if (!UserSession.IsLoggedIn)
     {
@@ -34,7 +29,7 @@
             <div class="col-md-6">
                 <div class="card p-4 h-100 text-center">
 
-                    <div style="font-size:2.5rem;">🥗</div>
+                    <AppIcon Name="meal" />
 
                     <h4 class="section-heading mt-3">Nutrition</h4>
 
@@ -54,7 +49,7 @@
             <div class="col-md-6">
                 <div class="card p-4 h-100 text-center">
 
-                    <div style="font-size:2.5rem;">👤</div>
+                    <AppIcon Name="user" />
 
                     <h4 class="section-heading mt-3">User</h4>
 
@@ -86,7 +81,7 @@
                          style="width:90px;height:90px;
                                 background:var(--cream);">
 
-                        <span class="fs-1">👤</span>
+                        <UserAvatar UserId="UserSession.CurrentUser!.Id" Role="@UserSession.CurrentUser.Role" Size="90" />
 
                     </div>
 
